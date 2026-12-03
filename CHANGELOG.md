@@ -8,6 +8,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-03
+
+### 🛡️ Security Hardening & Spec Compliance
+
+- **Zero-Bypass XSS & Protocol Sanitization (`src/core/config.js`)**:
+  - Added entity decoding before scheme validation via `he` (plus compact browser shim `src/core/shims/he-light.js`), `@braintree/sanitize-url`, and `ufo` so obfuscated URLs (`&#106;avascript:`, `java&#x09;script:`, `javascript&colon;`, `data:text/html`) resolve cleanly to `'about:blank'`.
+  - Added `Breeze.sanitizeHtml()` (`DOMPurify` with self-test fallback to `xss.filterXSS`) and `Breeze.setSafeHTML()` (preferring native `el.setHTML()` first).
+  - Enforced `isSafeTagName()` and `isSafeAttrName()` (blocking inline `on*` attributes and `srcdoc`) across parser, SSR, row compiler, and DOM renderer; attribute escaping delegates to `escape-html`.
+- **Prototype Pollution Defenses (`src/core/state.js`, `src/core/row-compiler.js`, `src/core/dx.js`, `src/http/index.js`)**:
+  - Guarded all dotted path reads/writes (`__proto__`, `constructor`, `prototype`) with `isUnsafeKeySegment()` and replaced raw `JSON.parse()` with `destr.safeDestr()`.
+- **HTTP & CLI Hardening (`src/http/index.js`, `breeze-cli.js`)**:
+  - Blocked script-protocol request URLs (`HttpError({ code: 'SECURITY' })`) and CRLF header/token injection in `breeze-http`.
+  - Attached `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, and `Cross-Origin-Opener-Policy` security headers in `breeze dev` and `breeze serve`.
+
+### ⚙️ Architecture, Bug Fixes & Ecosystem Libraries
+
+- **Acyclic ESM DAG & Dual Format Builds (`src/core/`, `src/http/`, `scripts/build-core.js`)**:
+  - Eliminated circular imports via hook injection callbacks (`registerProfilerHooks`, `registerStateBindingHooks`, `registerRouteNodeRenderer`, `registerApiProvider`).
+  - Integrated 67 direct npm libraries across core, HTTP, CLI, and quality assurance (`alien-signals`, `lru-cache`, `klona`, `destr`, `ohash`, `mitt`, `path-to-regexp`, `valibot`, `zod`, `focus-trap`, `nanoid`, `scule`, `dompurify`, `xss`, `@braintree/sanitize-url`, `he`, `escape-html`, `ufo`, `statuses`, `content-type`, `p-retry`, `p-timeout`, `lightningcss`, `esbuild`, `fastest-levenshtein`, `fast-glob`, `ignore`, `fs-extra`, `chokidar`, `mime-types`, `picocolors`, `semver`, `yaml`, `ajv`, etc.) with `0` `npm audit` vulnerabilities.
+  - Ships standalone browser UMD (`breeze.js`, `breeze-http.js`), modular tree-shakeable ESM (`breeze.mjs`, `breeze-http.mjs`), Node CommonJS (`breeze.cjs`, `breeze-http.cjs`), `breeze.min.css`, and strict TypeScript declarations (`breeze.d.ts`, `breeze-http.d.ts`).
+- **Fixed Critical Core Bugs**:
+  - Fixed double `@click` execution inside `@each` / `@virtual each` loops.
+  - Fixed child-wiping `textContent` overwrites in `compileRowPatcher` & `updateBindings`.
+  - Fixed `Breeze.memo()` preserving `.dispose()`, `Breeze.unmount()` pruning root watchers cleanly, dotted `State.set('a.b', v)` syncing bound signals & computed dependents, and strict `Object.is(+0, -0)` distinction over `alien-signals`.
+  - Fixed React 18/19 `createRoot` & Vue 3 `createApp`/`reactive` mounting, added `Breeze.adapt.customElement()`, and added `[class:cls=key]`, `[:attr=key]`, and `@event.prevent/.stop/.once/.self/.enter/.escape` modifiers + reactive `Breeze.forms.createForm()`.
+- **Breeze Showcase Overhaul (`showcase/`)**:
+  - Rebuilt entirely declaratively in [`showcase/app.breeze`](showcase/app.breeze) with a clean dark-first Cerulean/Slate developer aesthetic, isolated scoped REPL store, live 5,000-write microtask auto-batch race, 10,000-row `@virtual each` stream, Valibot schema form validation, and `<breeze-counter>` Custom Element.
+
 ## [2.4.0] - 2026-09-16
 
 ### ⚡ Performance — v2.4 SSR Throughput

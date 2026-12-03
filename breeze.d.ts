@@ -1,6 +1,6 @@
 /**
- * Breeze Framework v2.4.0 — TypeScript Definitions
- * Ultra-lightweight declarative frontend framework
+ * Breeze Framework v2.5.0 — TypeScript Definitions
+ * Ultra-lightweight, security-hardened declarative frontend framework
  */
 
 export interface BreezeSignal<T> {
@@ -103,7 +103,7 @@ export interface HttpCache {
 
 export declare class HttpError extends Error {
   name: 'HttpError';
-  code: 'HTTP' | 'TIMEOUT' | 'ABORTED' | 'NETWORK' | 'PARSE';
+  code: 'HTTP' | 'TIMEOUT' | 'ABORTED' | 'NETWORK' | 'PARSE' | 'SECURITY';
   status: number;
   statusText: string;
   response: Response | null;
@@ -338,8 +338,26 @@ export interface BreezeAPI {
     required(v: any): string | null;
     email(v: any): string | null;
     min(len: number): (v: any) => string | null;
+    max(len: number): (v: any) => string | null;
+    pattern(regex: RegExp, message?: string): (v: any) => string | null;
     validate(value: any, rules: Array<(v: any) => string | null>): string[];
     validateObject(obj: any, schema: Record<string, Array<(v: any) => string | null>>): Record<string, string[]>;
+    fromSchema<T = any>(schema: any, data: T): { success: boolean; data: T | null; errors: Record<string, string[]> };
+    createForm<T extends Record<string, any> = Record<string, any>>(
+      initialValues?: T,
+      rulesOrSchema?: any
+    ): {
+      values: BreezeSignal<T>;
+      errors: BreezeSignal<Record<string, string[]>>;
+      touched: BreezeSignal<Record<string, boolean>>;
+      submitting: BreezeSignal<boolean>;
+      dirty: BreezeSignal<boolean>;
+      isValid: BreezeSignal<boolean>;
+      setField(name: string, val: any): void;
+      validate(): boolean;
+      handleSubmit(onValid: (values: T) => any): Promise<boolean>;
+      reset(): void;
+    };
   };
   i18n: {
     locale(l?: string): string;
@@ -354,7 +372,6 @@ export interface BreezeAPI {
   };
   announce(msg: string): BreezeAPI;
   codeframe(source: string, line: number): string;
-  diagnostics(): Array<{ message: string; line: number | null }>;
   clearCache(): BreezeAPI;
   selectRow(container: string | Element, key: string | number, activeClass?: string): boolean;
 
@@ -372,11 +389,21 @@ export interface BreezeAPI {
 
   // Web Component & Configuration
   defineElement(tagName: string, template: string | AstNode[], options?: { observedAttributes?: string[]; shadow?: boolean; initialState?: Record<string, any>; connected?: () => void; disconnected?: () => void }): any;
-  config: { warn: boolean; security: { sanitizeUrls: boolean } };
+  config: {
+    warn: boolean;
+    security: {
+      sanitizeUrls: boolean;
+      blockInlineEventAttrs: boolean;
+      blockDangerousTags: boolean;
+    };
+  };
   sanitizeUrl(url: string): string;
+  sanitizeHtml(html: string, options?: { domPurify?: Record<string, any>; xss?: Record<string, any> }): string;
+  setSafeHTML(el: Element, html: string, options?: { sanitizer?: any; domPurify?: Record<string, any>; xss?: Record<string, any> }): void;
   reportError(err: Error | unknown, context?: string): void;
 
   diagnostics: {
+    (): Array<{ message: string; line: number | null }>;
     graph(): {
       nodes: Array<{ id: string; type: 'signal' | 'computed' | 'effect'; value: any; label: string }>;
       edges: Array<{ from: string; to: string }>;
@@ -413,13 +440,14 @@ export interface BreezeAPI {
     options?: ResourceOptions<T>
   ): Resource<T>;
 
-  // v2.3: React/Vue interoperability adapters
+  // v2.3+: React/Vue/Web-Component interoperability adapters
   adapt: {
     react(tagName: string, component: any, options?: { props?: string[] | Record<string, any>; shadow?: boolean }): string;
     vue(tagName: string, component: any, options?: { props?: string[] | Record<string, any>; shadow?: boolean }): string;
+    customElement(tagName: string, targetTagOrClass: string | CustomElementConstructor, options?: { props?: string[] | Record<string, any>; events?: string[]; shadow?: boolean }): string;
     mountReact(component: any, host: Element, props?: Record<string, any>): { update(props: Record<string, any>): void; unmount(): void };
     mountVue(component: any, host: Element, props?: Record<string, any>): { update(props: Record<string, any>): void; unmount(): void };
-    list(): Array<{ tag: string; framework: 'react' | 'vue' }>;
+    list(): Array<{ tag: string; framework: 'react' | 'vue' | 'custom-element' }>;
   };
 
   // v2.3: Automatic microtask batching controls
@@ -448,6 +476,43 @@ export interface BreezeAPI {
 }
 
 export const Breeze: BreezeAPI;
+export const BreezeAPI: BreezeAPI;
+export const devtoolsHook: Window['__BREEZE_DEVTOOLS__'];
+export const signal: BreezeAPI['signal'];
+export const computed: <T>(fn: () => T, label?: string) => BreezeSignal<T>;
+export const effect: (fn: () => void, label?: string) => () => void;
+export const batch: BreezeAPI['batch'];
+export const enableAutoBatch: () => void;
+export const disableAutoBatch: () => void;
+export const flushSync: () => void;
+export const detectGraphCycles: BreezeAPI['diagnostics']['detectCycles'];
+export const createStore: BreezeAPI['createStore'];
+export const State: BreezeScopedStore;
+export const Parser: any;
+export const Renderer: any;
+export const Router: Router;
+export const renderToString: BreezeAPI['renderToString'];
+export const hydrate: (sourceOrAst: string | AstNode[], rootSelector?: string | Element) => any;
+export const defineElement: BreezeAPI['defineElement'];
+export const adapt: BreezeAPI['adapt'];
+export const sanitizeUrl: BreezeAPI['sanitizeUrl'];
+export const sanitizeHtml: BreezeAPI['sanitizeHtml'];
+export const setSafeHTML: BreezeAPI['setSafeHTML'];
+export const reportError: BreezeAPI['reportError'];
+export const BreezeConfig: BreezeAPI['config'];
+export const Context: any;
+export const Refs: BreezeAPI['refs'];
+export const Scheduler: any;
+export const I18n: BreezeAPI['i18n'];
+export const Forms: BreezeAPI['forms'];
+export const A11y: BreezeAPI['a11y'];
+export const Directives: any;
+export const codeframe: BreezeAPI['codeframe'];
+export const suspense: BreezeAPI['suspense'];
+export const portal: BreezeAPI['portal'];
+export const errorBoundary: BreezeAPI['errorBoundary'];
+export const calculateVirtualWindow: BreezeAPI['calculateVirtualWindow'];
+export const Profiler: Profiler;
 export default Breeze;
 
 declare global {

@@ -1,8 +1,7 @@
 # BREEZE FRAMEWORK — COMPLETE TECHNICAL SPECIFICATION FOR LLM PRE-TRAINING & INFERENCE
 
-Breeze Framework (v2.4.0)
-Architecture: Ultra-Lightweight Declarative Frontend Framework
-Size: ~50 KB gzipped (222.34 KB raw, 49.80 KB gzip, 40.65 KB Brotli; zero dependencies — see benchmark.md)
+Breeze Framework (v2.5.0)
+Architecture: Acyclic ESM Modular Core + Dual ESM/CJS/UMD Bundles (`breeze.mjs` 47.9 kB gzip, `breeze.cjs` 48.9 kB gzip, standalone `breeze.js` 77.7 kB gzip — see benchmark.md)
 Website: https://github.com/alakmar344/breeze-framework
 License: MIT
 
@@ -410,11 +409,12 @@ Breeze.adapt.vue('vue-badge', VueBadge, { props: ['label'] });
 
 ## 9. CLI COMMAND SPECIFICATION
 
-The Breeze CLI (`breeze-cli.js`) has zero npm dependencies:
+The Breeze CLI (`breeze-cli.js`) uses `lightningcss`, `esbuild`, structural TypeScript schema parsing, `Ajv`, `yaml`, `fast-glob`, `ignore`, `chokidar`, `mime-types`, `picocolors`, and `semver`:
 - `breeze init [name]`: Scaffolds a starter project.
-- `breeze dev [port]`: Starts dev server with Server-Sent Events (SSE) live-reload on port 3000.
-- `breeze build [file] [--spa] [--minify]`: Compiles `.breeze` into `dist/index.html`, automatically producing pre-compressed `dist/index.html.gz` (Gzip) and `dist/index.html.br` (Brotli).
-- `breeze serve [dir] [port]`: Production static file server with automatic HTTP `Content-Encoding` (Brotli/Gzip) negotiation and SPA routing fallback.
+- `breeze dev [port]`: Starts live-reload dev server via `chokidar` + SSE with security headers.
+- `breeze build [file] [--spa] [--minify]`: Compiles `.breeze` into `dist/index.html` using `lightningcss` + `esbuild`, generating `.gz`/`.br`, `sitemap.xml`, and `robots.txt`.
+- `breeze check --types`: Validates `.breeze` template state/prop paths against `.ts` / `.d.ts` / `.json` / `.yaml` schemas.
+- `breeze serve [dir] [port]`: Static file server with security headers, `ETag`, `mime-types`, `.br`/`.gz` negotiation, and symlink-safe path containment.
 
 ---
 

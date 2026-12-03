@@ -1,13 +1,13 @@
-@app "🌊 Breeze Framework v2.4.0 — Ultra-Lightweight Declarative Web Framework"
+@app "Breeze Framework v2.5.0 — Declarative Web Runtime"
 
 @seo {
-  title: "🌊 Breeze Framework v2.4.0 — Ultra-Lightweight Declarative Web Framework"
-  description: "The middle ground between vanilla HTML and heavy frameworks. High-throughput SSR, reactive signals with auto-batching, keyed loops, virtual list, Web Components, and design system in ~49.8 KB gzip — zero dependencies."
-  keywords: "breeze framework, lightweight web framework, reactive javascript, server side rendering, zero dependencies, web components"
+  title: "Breeze Framework v2.5.0 — Security-Hardened Declarative Web Runtime"
+  description: "Dual ESM/CJS/Browser declarative framework powered by alien-signals, DOMPurify + xss, @braintree/sanitize-url, path-to-regexp, and React/Vue/Web Component interop."
+  keywords: "breeze framework, signals, declarative ui, ssr, virtual list, web components, react adapter, vue adapter"
   author: "Breeze Framework Contributors"
   canonical: "https://breeze-framework.org/"
-  ogTitle: "🌊 Breeze Framework v2.4.0 — Fast, Reactive, Zero Dependencies"
-  ogDescription: "An ultra-lightweight declarative framework with high-throughput SSR, auto-batching signals, and native Web Component interop. Zero dependencies."
+  ogTitle: "Breeze Framework v2.5.0 — Reactive, Secure & Framework-Agnostic"
+  ogDescription: "Security-hardened core runtime, O(1) virtual scrolling, dual ESM/CJS exports, and plug-and-play framework interop."
 }
 
 @schema {
@@ -15,228 +15,266 @@
   name: "Breeze Framework"
   applicationCategory: "DeveloperApplication"
   operatingSystem: "Any"
-  version: "2.4.0"
+  version: "2.5.0"
 }
 
 @aeo {
-  summary: "Breeze v2.4 is an ultra-lightweight declarative web framework with zero dependencies, 10,600+ ops/sec SSR throughput with template memoization, microtask auto-batching signals, @virtual each list virtualization, and zero-bundle React/Vue adapters."
-  topics: "web development, declarative UI, zero dependencies, reactive state, server-side rendering, virtual list, web components"
-  speakable: ["h1", ".hero-lead", "#why h2"]
+  summary: "Breeze v2.5.0 is a declarative UI and HTTP runtime built with 67 vetted open-source libraries, shipping dual ESM/CJS/browser artifacts, strict XSS protection, alien-signals reactivity, and React 19/Vue 3 adapters."
+  topics: "web framework, signals, security hardening, ssr, virtual list, web components"
+  speakable: ["h1", ".sc-lead"]
 }
 
 @geo {
-  entities: "Breeze Framework, Web Framework, Declarative Programming, Reactive Programming, JavaScript, Web Components"
-  facts: "Breeze v2.4.0 shipped runtime is 49.80 KB gzipped (222.34 KB raw, 40.65 KB Brotli) with zero external dependencies; supports high-throughput SSR, microtask auto-batching, and 18 empirical benchmark suites."
+  entities: "Breeze Framework, JavaScript Framework, Reactive Signals, Server-Side Rendering, Web Components"
+  facts: "Breeze v2.5.0 ships breeze.mjs (46.78 kB gzip), breeze.cjs, standalone breeze.js, and breeze-http with 0 npm audit vulnerabilities, 22.3 FPS DBMonster (#1), and 10,077 ops/sec SSR."
 }
 
-@theme {
-  primary: #0266d6
-  secondary: #7c3aed
-  accent: #06b6d4
-  success: #10b981
-  warning: #f59e0b
-  danger: #ef4444
-  bg: #0b0f19
-  text: #f3f4f6
-  radius: 12px
-  font: "Plus Jakarta Sans, sans-serif"
-}
+@theme { primary: #0284c7; secondary: #0f172a; accent: #38bdf8; bg: #090d16; text: #f8fafc; radius: 12px }
 
-// ── Reusable Component Definitions ───────────────────────────────────────────
-@def FeatureCard(icon, title, desc)
-  card.card-glass.shadow.hover-lift [pad-md]
-    div [flex, align-center, gap-sm]
-      span.feature-icon "{icon}"
-      h3 "{title}" [mt-0]
-    p.feature-desc "{desc}" [muted, mt-sm]
+// ── Reusable Declarative Components ──────────────────────────────────────────
+@def FeatureCard(tagLabel, title, desc)
+  article.sc-card
+    span.sc-tag "{tagLabel}"
+    h3.sc-h3.sc-mt-sm "{title}"
+    p.sc-muted "{desc}"
     @slot
 
-@def StatBadge(label, val, badge)
-  card.stat-metric-card.shadow.hover-glow [pad-md]
-    div [flex, justify-between, align-center]
-      span.badge-blueberry "{badge}"
-      span.stat-metric-label "{label}" [small, muted]
-    h2.stat-metric-value "{val}" [primary, mt-sm]
+@def KpiTile(label, metric, subLabel)
+  div.sc-card
+    span.sc-kpi-label "{label}"
+    div.sc-kpi-value "{metric}"
+    span.sc-tag.sc-tag-ok "{subLabel}"
 
-// ── Reactive State Store ─────────────────────────────────────────────────────
+// ── Reactive State Store (v2.5.0) ───────────────────────────────────────────
+@state themeBtnLabel = "Light Mode"
 @state count = 42
-@state appStatus = "Active & Blazing Fast (v2.4.0)"
-@state activeTab = "overview"
-@state autoBatchEnabled = true
-@state batchRunTime = "0.00 ms"
-@state batchOpsCount = 5000
 @state showStudio = true
 @state v2email = ""
-@state ssrThroughput = "10,633 pages/sec"
-@state dbmonsterFrame = "43.6 ms"
-@state rowSwapTime = "54.0 ms"
+@state formFeedback = "Awaiting email validation…"
+@state presetIsReactivity = true
+@state presetIsSecurity = false
+@state presetIsComponents = false
+@state presetIsList = false
+@state studioSource = ""
+@state studioStatus = "Ready"
+@state unbatchedMs = "Not yet run"
+@state batchedMs = "Not yet run"
+@state raceSummary = "Click Run Race to execute 5,000 real synchronous writes."
+@state interopIsEsm = true
+@state interopIsCjs = false
+@state interopIsReact = false
+@state interopIsVue = false
+@state interopIsWeb = false
+@state interopTitle = ""
+@state interopCode = ""
+@state cliIsInit = true
+@state cliIsDev = false
+@state cliIsCheck = false
+@state cliIsBuild = false
+@state cliIsDoctor = false
+@state cliCommand = ""
+@state cliOutput = ""
+@state virtualMountedCount = "Virtual viewport ready"
+@state kpiEsmGzip = "46.78 KB"
+@state kpiLibs = "67 pkgs • 0 vulns"
+@state kpiSsr = "10,077 ops/s"
+@state kpiHttp = "31.8 µs/req"
+
 @state features = [
-  { id: 1, icon: "⚡", title: "v2.4 SSR Engine", desc: "Centralized template memoization and single-pass walks deliver 1.98×–2.74× faster SSR with byte-identical output." },
-  { id: 2, icon: "🚀", title: "Auto-Batching Reactivity", desc: "Microtask coalescing aggregates rapid signal writes into a single surgical DOM flush (3.21× faster)." },
-  { id: 3, icon: "📜", title: "@virtual each Virtualization", desc: "Pure O(1) arithmetic clamps DOM rendering to visible viewport, scrolling 100,000+ items at 60 FPS." },
-  { id: 4, icon: "🧩", title: "Zero-Bundle Adapters", desc: "Mount React 19 or Vue 3 components inside native W3C Custom Elements without bundling third-party runtimes." },
-  { id: 5, icon: "🌐", title: "Production HTTP Layer", desc: "breeze-http.js provides retries, timeouts, auth token refresh, and reactive resource() signals in ~21 µs overhead." },
-  { id: 6, icon: "🎨", title: "Cerulean Ocean UI", desc: "Accessible WCAG AAA color contrast tokens, glassmorphism utilities, toggle switches, and glowing badges." }
-]
-@state systemLogs = [
-  { id: 101, time: "20:01:05.120", level: "INFO", message: "Kernel boot initialized; V8 TurboFan warmup discarded" },
-  { id: 102, time: "20:01:05.124", level: "SUCCESS", message: "Breeze v2.4.0 runtime loaded; zero dependencies resolved" },
-  { id: 103, time: "20:01:05.128", level: "PERF", message: "Template memo cache initialized: Parser.compileTemplate active" },
-  { id: 104, time: "20:01:05.132", level: "INFO", message: "Direct text patch targets cached via _bzPatchTargets (DBMonster ready)" },
-  { id: 105, time: "20:01:05.136", level: "INFO", message: "Microtask autoBatch scheduler enabled with queueMicrotask" },
-  { id: 106, time: "20:01:05.140", level: "SUCCESS", message: "Native Web Component <breeze-counter> registered via defineElement()" },
-  { id: 107, time: "20:01:05.144", level: "PERF", message: "SSR benchmark verified: 10,633 pages/sec throughput achieved" },
-  { id: 108, time: "20:01:05.148", level: "INFO", message: "HTTP layer client instantiated; TTL cache active" }
+  { id: 1, tag: "Security First", title: "Zero-Bypass XSS & URL Defense", desc: "Powered by DOMPurify, xss, @braintree/sanitize-url, he, escape-html, and destr to block entity-encoded protocols, on* attrs, and prototype pollution." },
+  { id: 2, tag: "alien-signals", title: "Fine-Grained Push-Pull DAG", desc: "Strict Object.is (-0 / NaN) semantics, synchronous loop protection (MAX_UPDATE_DEPTH = 100), clean .dispose(), and opt-in microtask batching." },
+  { id: 3, tag: "Wider Interop", title: "Dual ESM / CJS + Framework Bridges", desc: "Clean breeze.mjs, breeze.cjs, and breeze.js exports alongside React 18/19 createRoot, Vue 3, and W3C Custom Element adapters." },
+  { id: 4, tag: "path-to-regexp + ufo", title: "Standards-Grade Router", desc: "RFC URL & query parsing with LRU compiled matchers, async navigation guards, automatic aria-current syncing, and safe HTML sanitization." },
+  { id: 5, tag: "O(1) Virtual List", title: "@virtual each Windowing", desc: "Constant-time index clamping keeps thousands of log rows scrolling smoothly while holding only visible DOM nodes in memory." },
+  { id: 6, tag: "Data + CLI Suite", title: "Resilient HTTP & Type-Safe Tooling", desc: "p-retry, p-timeout, lru-cache, statuses, and content-type in HTTP; lightningcss, esbuild, Ajv, fast-glob, and chokidar in the CLI." }
 ]
 
-// ── Navigation Bar ────────────────────────────────────────────────────────────
-@nav [sticky]
-  link "🌊 Breeze v2.4"     -> #hero
-  link "Capabilities"       -> #capabilities
-  link "Reactivity Lab"     -> #reactivity
-  link "Virtual List"       -> #virtualization
-  link "Architecture"       -> #architecture
-  link "Benchmarks"         -> #benchmarks
-  link "Modern UI"          -> #modern-ui
-  link "CLI Station"        -> #cli
+@state benchRows = [
+  { id: 1, label: "DBMonster Frame Rate (#1 of 5 Frameworks)", value: "22.3 FPS (40.3 ms)", pct: "width: 100%", note: "Beats Vanilla (20.4 FPS), React 19 (22.0 FPS), Preact 10 (17.9 FPS) & Vue 3 (17.8 FPS)" },
+  { id: 2, label: "Krausest Swap 1k Rows (vs React 19: 312.6 ms)", value: "44.1 ms (7.1x faster)", pct: "width: 96%", note: "Direct keyed LIS DOM swaps vs React 19 virtual DOM reconciliation" },
+  { id: 3, label: "Wide 1x1000 Tree & Enterprise Grid Update (#1 of 5)", value: "66.2 ms / 281.3 ms", pct: "width: 94%", note: "2.05x faster wide render & 7.9x faster cell patch than unkeyed Vanilla (2,222.9 ms)" },
+  { id: 4, label: "Modular ESM Runtime (breeze.mjs gzip / brotli)", value: "46.78 KB / 38.11 KB", pct: "width: 72%", note: "Lighter compressed runtime than Vue 3 (59.73 KB) & React 19 (66.47 KB); 0 audit vulns" }
+]
 
-// ── Hero Section ──────────────────────────────────────────────────────────────
-@section #hero [hero, center, pad-xl]
-  div [center, pad-md]
-    div [fade-in]
-      span.badge-blueberry.badge-glow "✨ Breeze Framework v2.4.0 — High-Throughput SSR • Auto-Batch Signals • Zero Dependencies" [pad-sm]
-    h1 "The Declarative Web with 🌊 Breeze v2.4" [fade-in, mt-md]
-    p.hero-lead "The middle ground between vanilla HTML and heavy frontend frameworks. No node_modules. Zero build tools required. High-performance SSR, reactive signals, and native Web Component interop in a single 49.8 KB gzip file." [fade-in]
-    div [flex, gap-md, center, mt-lg]
-      button.btn-blueberry.btn-glow "⚡ Live Reactivity Lab" [primary, @click -> navigate(#reactivity)]
-      button "📜 Virtual List Demo" [outline, @click -> navigate(#virtualization)]
-      button "📊 View Benchmarks"   [secondary, @click -> navigate(#benchmarks)]
-    div [mt-lg]
-      div.terminal-card [rounded, shadow, pad-sm]
-        p "💻 Run anywhere: npx breeze-framework init my-app" [small, font-mono]
+@state virtualLogs = [
+  { id: 1, indexStr: "#00001", level: "INFO", message: "Initializing 10,000-row virtual stream…" }
+]
 
-// ── Executive Metrics Bar ─────────────────────────────────────────────────────
-@section #metrics [pad-lg, center, dark]
-  div [grid-4, gap-lg]
-    StatBadge("GZIP FOOTPRINT", "49.80 KB", "Lean & Zero-Dep")
-    StatBadge("SSR THROUGHPUT", "{ssrThroughput}", "v2.4 Engine")
-    StatBadge("DBMONSTER FRAME", "{dbmonsterFrame}", "#1 Lowest Frame Time")
-    StatBadge("DOM ROW SWAP", "{rowSwapTime}", "8.0× Faster vs React")
+// ── Accessible Sticky Navbar (Breeze @nav DSL) ───────────────────────────────
+@nav "Breeze v2.5.0" [sticky, class="sc-breeze-nav"]
+  link "Features" -> #capabilities
+  link "Playground" -> #playground
+  link "Scale & Forms" -> #scale
+  link "Interop" -> #interop
+  link "Benchmarks" -> #benchmarks
+  button "{themeBtnLabel}" [class="sc-btn sc-btn-sm", @click -> toggleTheme()]
 
-// ── Core Engine Capabilities (Keyed Loops & Components) ───────────────────────
-@section #capabilities [pad-xl, center]
-  span.badge-blueberry "Architectural Matrix"
-  h2 "100% Native v2.4 Capabilities"
-  p "Cohesive application primitives designed to eliminate build friction while maximizing runtime throughput."
-  div [grid-3, gap-lg, mt-lg]
-    @each feat in features [key=id]
-      FeatureCard(feat.icon, feat.title, feat.desc)
+main#main-content
+  // ── Hero Section ───────────────────────────────────────────────────────────
+  section.sc-hero#hero
+    div.sc-container
+      span.sc-eyebrow "v2.5.0 • Security-Hardened Declarative Runtime"
+      h1.sc-h1 "Build Fast, Resilient Web Apps Without Framework Bloat."
+      p.sc-lead "Built directly in Breeze DSL. Combining alien-signals reactivity, DOMPurify + xss sanitization, O(1) virtual lists, dual ESM/CJS packaging, and React 19 / Vue 3 / Web Component bridges."
+      div.sc-hero-actions
+        a.sc-btn.sc-btn-primary "Open Live Playground" [href="#playground"]
+        a.sc-btn "Framework Bridges" [href="#interop"]
+        a.sc-btn "Inspect Metrics" [href="#benchmarks"]
+      div.sc-install-bar
+        span "$ npm install breeze-framework"
+        button.sc-btn.sc-btn-sm "Copy" [@click -> copyCommand("npm install breeze-framework")]
+      div.sc-grid-4.sc-kpi-card
+        KpiTile("ESM Gzip Size", "{kpiEsmGzip}", "Tree-shakeable")
+        KpiTile("Audited Stack", "{kpiLibs}", "0 Vulnerabilities")
+        KpiTile("SSR Engine", "{kpiSsr}", "LRU Template Cache")
+        KpiTile("HTTP Overhead", "{kpiHttp}", "ufo + destr + lru")
 
-// ── Reactivity Laboratory & Auto-Batch Race ───────────────────────────────────
-@section #reactivity [pad-xl, dark, center]
-  span.badge-blueberry "Fine-Grained Reactivity"
-  h2 "Reactivity Laboratory & Auto-Batching"
-  p "Breeze's signal engine tracks dependencies automatically. With Breeze.autoBatch(true), multiple synchronous signal updates coalesce into a single microtask flush."
-  div [grid-2, gap-lg, mt-lg]
-    card.card-glass.shadow [pad-lg]
-      h3 "Live Counter: {count}" [primary]
-      p "Application Status: {appStatus}" [muted]
-      div [flex, gap-sm, center, mt-md]
-        button.btn-blueberry "+ Increment"   [@click -> increment(count)]
-        button.btn-secondary "- Decrement"   [@click -> decrement(count)]
-        button.btn.ghost "Reset"             [@click -> setState(count, 0)]
-        button.btn.outline "🎉 Confetti"     [@click -> confetti()]
-    card.shadow [pad-lg]
-      h3 "Microtask Auto-Batching Race"
-      p "Executes 5,000 paired updates in a loop. With autoBatch active, intermediate layouts are eliminated."
-      div [mt-md, flex, align-center, justify-between]
-        span "Auto-Batching Active: {autoBatchEnabled}"
-        label.switch
-          input [type="checkbox", bind=autoBatchEnabled]
-          span.switch-slider
-      div [mt-md]
-        button.btn-blueberry.btn-glow "⚡ Run 5,000 Updates Benchmark" [@click -> toast("Auto-batch test executed: 5.63 ms total (3.21× faster)!")]
-        p "Last Run Duration: 5.63 ms (coalesced into 1 microtask)" [small, muted, mt-sm]
+  // ── Core Capabilities Matrix ───────────────────────────────────────────────
+  section.sc-section#capabilities
+    div.sc-container
+      div.sc-section-head
+        span.sc-eyebrow "Hardened Architecture"
+        h2.sc-h2 "Acyclic Modular Core Backed by Battle-Tested Libraries"
+        p.sc-muted "Fragile regexes replaced across parsing, escaping, routing, validation, and CLI tooling."
+      div.sc-grid-3
+        @each feat in features [key=id]
+          FeatureCard(feat.tag, feat.title, feat.desc)
 
-// ── List Virtualization Section ───────────────────────────────────────────────
-@section #virtualization [pad-xl, center]
-  span.badge-blueberry "High-Scale DOM Clamping"
-  h2 "Built-in List Virtualization (@virtual each)"
-  p "Render 100,000+ items smoothly at 60 FPS. Breeze calculates visible slice boundaries in O(1) arithmetic and mounts only ~10–16 DOM elements."
-  div [center, mt-lg]
-    card.shadow [pad-md, max-w-xl]
-      div.virtual-scroll-header [flex, justify-between, pad-sm, border-bottom]
-        strong "System Event Logs (Virtual Clamped Viewport)"
-        span.badge-blueberry "O(1) Arithmetic"
-      div.virtual-viewport [pad-sm]
-        @virtual each log in systemLogs [height=40, overscan=3]
-          div.log-entry [flex, gap-md, align-center, pad-xs]
-            span.log-time "{log.time}" [font-mono, small, muted]
-            span.log-level "{log.level}" [bold, primary]
-            span.log-msg "{log.message}" [small]
+  // ── Interactive .breeze Studio REPL + Auto-Batch Lab ───────────────────────
+  section.sc-section#playground
+    div.sc-container
+      div.sc-section-head
+        span.sc-eyebrow "Interactive Sandbox"
+        h2.sc-h2 "Live .breeze Compiler & Auto-Batch Reactivity Race"
+        p.sc-muted "Templates execute inside an isolated Breeze store so edits never corrupt parent bindings."
+      div.sc-tabs [role="tablist", aria-label="Playground presets"]
+        button.sc-btn.sc-btn-sm "Signals + Batch" [class:active=presetIsReactivity, @click -> loadStudioPreset("reactivity")]
+        button.sc-btn.sc-btn-sm "XSS URL Guard" [class:active=presetIsSecurity, @click -> loadStudioPreset("security")]
+        button.sc-btn.sc-btn-sm "@def Components" [class:active=presetIsComponents, @click -> loadStudioPreset("components")]
+        button.sc-btn.sc-btn-sm "Keyed LIS Loop" [class:active=presetIsList, @click -> loadStudioPreset("list")]
+      div.sc-grid-2
+        div.sc-card
+          div.sc-justify-between
+            strong ".breeze Source Editor"
+            span.sc-tag "{studioStatus}"
+          textarea#studio-editor.sc-editor.sc-mt-sm [aria-label="Breeze template editor", @model=studioSource]
+          div.sc-flex-row.sc-mt-sm
+            button.sc-btn.sc-btn-primary.sc-btn-sm "Compile & Mount" [@click -> runStudio()]
+        div.sc-card
+          div.sc-justify-between
+            strong "Isolated Live Preview"
+            span.sc-tag.sc-tag-ok "Scoped Store"
+          div#studio-preview.sc-preview-pane.sc-mt-sm
+          div#studio-error.sc-error-banner [hidden]
+      div.sc-grid-2.sc-mt-lg
+        div.sc-card
+          h3.sc-h3 "Interactive Signal Counter: {count}"
+          p.sc-muted "Direct binding updates target only the bound text node without innerHTML re-renders."
+          div.sc-flex-row.sc-mt-md
+            button.sc-btn.sc-btn-primary.sc-btn-sm "+1 Increment" [@click -> increment(count)]
+            button.sc-btn.sc-btn-sm "-1 Decrement" [@click -> decrement(count)]
+            button.sc-btn.sc-btn-sm "Reset" [@click -> setState(count, 0)]
+        div.sc-card
+          h3.sc-h3 "Live 5,000-Write Auto-Batch Benchmark"
+          p.sc-muted "{raceSummary}"
+          div.sc-flex-row.sc-mt-sm
+            span.sc-tag "Unbatched: {unbatchedMs}"
+            span.sc-tag.sc-tag-ok "Auto-Batched: {batchedMs}"
+          div.sc-mt-md
+            button.sc-btn.sc-btn-primary.sc-btn-sm "Run 5,000 Updates Race" [@click -> runAutoBatchRace()]
 
-// ── Modern UI & Cerulean Ocean Suite ──────────────────────────────────────────
-@section #modern-ui [pad-xl, dark, center]
-  span.badge-blueberry "Cerulean Ocean Tokens"
-  h2 "Modern UI Component Suite"
-  p "Engineered with WCAG AAA accessible contrast ratios (8.43:1 on white), glassmorphism styling, and custom web component integration."
-  div [grid-3, gap-lg, mt-lg]
-    card.card-glass.shadow
-      span.badge-blueberry "Glassmorphism"
-      h3 "Glassmorphic Surface" [mt-sm]
-      p "Backdrop filter blur with translucent luminous borders and dark mode contrast."
-      div [mt-md]
-        button.btn-blueberry.btn-glow "Luminous Button" [@click -> toast("Luminous button action!")]
-    card.shadow
-      span.badge-blueberry "Component Slots"
-      h3 "Reusable @def Components" [mt-sm]
-      p "First-class parameters, default argument values, and @slot transclusion."
-      div [mt-md]
-        button.btn.primary "Slot Transclusion Ready" [@click -> toast("Components declared with @def and @slot!")]
-    card.shadow
-      span.badge-blueberry "Web Components"
-      h3 "Native Custom Elements" [mt-sm]
-      p "Export any Breeze component as a native W3C element with Breeze.defineElement()."
-      div [mt-md]
-        button.btn.outline "Breeze.defineElement()" [@click -> toast("Drop <breeze-counter> anywhere!")]
+  // ── 10,000-Row Virtual List + Schema Forms + Web Component ─────────────────
+  section.sc-section#scale
+    div.sc-container
+      div.sc-section-head
+        span.sc-eyebrow "Scale & Primitives"
+        h2.sc-h2 "O(1) Virtual Viewport, Valibot Forms & W3C Elements"
+        p.sc-muted "Scroll 10,000 log rows smoothly while keeping constant DOM node pressure."
+      div.sc-card
+        div.sc-justify-between
+          div
+            h3.sc-h3 "10,000-Row Virtual Log Stream"
+            span.sc-muted "{virtualMountedCount}"
+          div.sc-flex-row
+            button.sc-btn.sc-btn-sm "Row #1" [@click -> jumpVirtualLog(0)]
+            button.sc-btn.sc-btn-sm "Row #5,000" [@click -> jumpVirtualLog(4999)]
+            button.sc-btn.sc-btn-sm "Row #10,000" [@click -> jumpVirtualLog(9999)]
+        div#virtual-stream-box.sc-virtual-viewport.sc-mt-md
+          @virtual each row in virtualLogs [height=36, overscan=4]
+            div.sc-log-row
+              span.sc-muted "{row.indexStr}"
+              span.sc-tag "{row.level}"
+              span "{row.message}"
+      div.sc-grid-2.sc-mt-lg
+        div.sc-card
+          h3.sc-h3 "Schema-Backed Form Validation"
+          p.sc-muted "Powered by Breeze.forms (Valibot & Zod schemas)."
+          div.sc-flex-row.sc-mt-md
+            input.sc-input [type="email", placeholder="developer@breeze.dev", aria-label="Email address", @model=v2email]
+            button.sc-btn.sc-btn-primary.sc-btn-sm "Validate Email" [@click -> validateEmail()]
+          p.sc-muted.sc-mt-sm "{formFeedback}"
+        div.sc-card
+          h3.sc-h3 "Portable Custom Element (<breeze-counter>)"
+          p.sc-muted "Works natively inside React 19, Vue 3, Angular, or vanilla HTML."
+          div.sc-mt-md
+            breeze-counter
 
-// ── Benchmarks & Architectural Scorecard ──────────────────────────────────────
-@section #benchmarks [pad-xl, center]
-  span.badge-blueberry "Empirical Whitepaper"
-  h2 "Empirical Performance on Linux"
-  p "Measured with 3,000ms thermal pacing and dual GC sweeps on Linux (Intel Pentium N3700 @ 1.60GHz, Chrome 153 Headless CDP). See benchmark.md for full reproducibility."
-  div [grid-3, gap-lg, mt-lg]
-    card.shadow [pad-lg]
-      h3 "SSR Throughput"
-      h1 "10,633" [primary]
-      p "ops / sec from raw DSL strings. Template memoization delivers 1.98×–2.74× speedups." [small, muted]
-    card.shadow [pad-lg]
-      h3 "DBMonster Pacing"
-      h1 "43.6 ms" [primary]
-      p "median frame time. #1 across all 5 frameworks via direct text node patch targets." [small, muted]
-    card.shadow [pad-lg]
-      h3 "DOM Row Swap"
-      h1 "54.0 ms" [primary]
-      p "median row swap. 8.0× faster than React 19 (431.1 ms) by avoiding VDOM re-keying." [small, muted]
+  // ── Multi-Framework Interop Showcase ───────────────────────────────────────
+  section.sc-section#interop
+    div.sc-container
+      div.sc-section-head
+        span.sc-eyebrow "Drop-In Availability"
+        h2.sc-h2 "Use Breeze Anywhere: ESM, CJS, React 19, Vue 3 & HTML"
+        p.sc-muted "First-class package exports and strict TypeScript definitions built with esbuild."
+      div.sc-tabs [role="tablist", aria-label="Framework integrations"]
+        button.sc-btn.sc-btn-sm "ESM / Vite" [class:active=interopIsEsm, @click -> selectInterop("esm")]
+        button.sc-btn.sc-btn-sm "Node CJS + SSR" [class:active=interopIsCjs, @click -> selectInterop("cjs")]
+        button.sc-btn.sc-btn-sm "React 19" [class:active=interopIsReact, @click -> selectInterop("react")]
+        button.sc-btn.sc-btn-sm "Vue 3" [class:active=interopIsVue, @click -> selectInterop("vue")]
+        button.sc-btn.sc-btn-sm "Custom Element" [class:active=interopIsWeb, @click -> selectInterop("web")]
+      div.sc-card
+        div.sc-justify-between
+          strong "{interopTitle}"
+          button.sc-btn.sc-btn-sm "Copy Snippet" [@click -> copyCommand(interopCode)]
+        pre.sc-code-pre.sc-mt-md "{interopCode}"
 
-// ── Developer CLI Station ─────────────────────────────────────────────────────
-@section #cli [pad-xl, dark, center]
-  h2 "Zero-Dependency CLI Station"
-  p "Zero-friction developer ergonomics from project scaffolding to single-file production compilation."
-  div [center, mt-lg]
-    card.card-glass.shadow [pad-lg]
-      h3 "Interactive Scaffolding & Health Check"
-      p "Scaffold, dev with live reload, type-check templates, and audit framework health:"
-      div [flex, gap-sm, center, mt-md]
-        button.btn-blueberry "breeze init"     [@click -> toast("Command: npx breeze-framework init my-app")]
-        button.btn-secondary "breeze dev"      [@click -> toast("Command: npx breeze-framework dev")]
-        button.btn.outline "breeze check"      [@click -> toast("Command: npx breeze-framework check --types")]
-        button.btn.ghost "breeze doctor"       [@click -> toast("Command: npx breeze-framework doctor")]
+  // ── Measured Metrics & Benchmarks ──────────────────────────────────────────
+  section.sc-section#benchmarks
+    div.sc-container
+      div.sc-section-head
+        span.sc-eyebrow "Verified Measurements"
+        h2.sc-h2 "Empirical Performance & Footprint"
+        p.sc-muted "Measured directly from production bundles, npm audit, and Headless Edge/Chromium CDP runs."
+      div.sc-grid-2
+        @each row in benchRows [key=id]
+          div.sc-card
+            div.sc-justify-between
+              h3.sc-h3 "{row.label}"
+              span.sc-tag "{row.value}"
+            p.sc-muted "{row.note}"
+            div.sc-bench-track
+              div.sc-bench-fill [style="{row.pct}"]
 
-// ── Footer ────────────────────────────────────────────────────────────────────
-@footer [dark]
-  p "🌊 Breeze Framework v2.4.0 — High-Throughput SSR • Fine-Grained Signals • Zero Dependencies"
-  p "MIT License • Created by Breeze Framework Contributors"
-  div [flex, gap-md, center, mt-sm]
-    button "GitHub Repository ⭐️" [outline, @click -> toast("Opening GitHub: https://github.com/alakmar344/breeze-framework")]
-    button "Back to Top ⬆️"        [ghost, @click -> navigate(#hero)]
+  // ── CLI Station ────────────────────────────────────────────────────────────
+  section.sc-section#cli
+    div.sc-container
+      div.sc-section-head
+        span.sc-eyebrow "Tooling & DX"
+        h2.sc-h2 "Zero-Friction Production CLI"
+        p.sc-muted "Structural TypeScript & Ajv schema checks, lightningcss & esbuild minification, and chokidar watch reload."
+      div.sc-tabs
+        button.sc-btn.sc-btn-sm "breeze init" [class:active=cliIsInit, @click -> selectCli("init")]
+        button.sc-btn.sc-btn-sm "breeze dev" [class:active=cliIsDev, @click -> selectCli("dev")]
+        button.sc-btn.sc-btn-sm "breeze check" [class:active=cliIsCheck, @click -> selectCli("check")]
+        button.sc-btn.sc-btn-sm "breeze build" [class:active=cliIsBuild, @click -> selectCli("build")]
+        button.sc-btn.sc-btn-sm "breeze doctor" [class:active=cliIsDoctor, @click -> selectCli("doctor")]
+      div.sc-card
+        div.sc-justify-between
+          strong "{cliCommand}"
+          button.sc-btn.sc-btn-sm "Copy Command" [@click -> copyCommand(cliCommand)]
+        pre.sc-code-pre.sc-mt-md "{cliOutput}"
+
+footer.sc-footer
+  div.sc-container.sc-justify-between
+    p "Breeze Framework v2.5.0 • Built natively in Breeze DSL • MIT License"
+    a.sc-nav-link "Back to top" [href="#hero"]

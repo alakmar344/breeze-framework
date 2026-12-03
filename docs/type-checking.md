@@ -101,8 +101,8 @@ The static type checker inspects:
 When an undefined reference is detected, Breeze calculates the Levenshtein edit-distance against all valid paths in your schema and template state:
 
 ```text
-  🌊 Breeze Framework CLI v2.4.0
-  Ultra-lightweight declarative web framework
+  🌊 Breeze Framework CLI v2.5.0
+  Declarative web framework CLI (structural TS + Ajv + YAML + fastest-levenshtein)
 
   ▸ Checking template types for app.breeze…
   ✖ app.breeze:42 — Undefined reference "user.namee". Did you mean "user.name"?

@@ -9,22 +9,22 @@ This guide provides instructions and system prompt templates for AI models (Clau
 If you are using Cursor, Claude, or ChatGPT to generate Breeze code, add this snippet to your `.cursorrules`, custom instructions, or prompt:
 
 ```markdown
-You are an expert in Breeze Framework (v2.4.0).
-Breeze is an ultra-lightweight (~50 KB gzip, 49.80 KB measured, zero dependencies — see benchmark.md) declarative web framework.
+You are an expert in Breeze Framework (v2.5.0).
+Breeze is a security-hardened declarative web framework shipping dual ESM (`breeze.mjs`), CJS (`breeze.cjs`), and standalone browser UMD (`breeze.js`) builds (see [benchmark.md](benchmark.md) and [docs/security.md](docs/security.md)).
 
 CRITICAL SYNTAX RULES FOR .breeze FILES:
 1. NEVER emit closing tags (no </div>, </section>, </p>, </button>). Indentation establishes hierarchy.
 2. ALWAYS use exactly 2 spaces per indentation level (tabs are expanded with a warning).
-3. Directives begin with @ (@app, @theme, @state, @nav, @section, @footer, @each, @virtual each, @if/@elif/@else, @def, @slot, @error).
+3. Directives begin with @ (@app, @theme, @state, @nav, @section, @footer, @each, @virtual each, @if/@elif/@else, @def, @slot, @portal, @error).
 4. Elements follow: tag "text with {stateBinding}" [modifiers] #id
-5. Modifiers in brackets: [primary, hero, center, pad-lg, grid-2, shadow, hover-lift, ref=name, @show=key, @model=key, @cloak, @transition=fade-in].
-6. Event actions in brackets: [@click -> increment(key)], [@click -> navigate(#id)], [@click -> push(arrayKey, value)].
+5. Modifiers in brackets: [primary, hero, center, pad-lg, grid-2, shadow, hover-lift, class:active=flag, :disabled=busy, ref=name, @show=key, @model=key, @cloak, @transition=fade-in].
+6. Event actions in brackets: [@click.prevent -> save()], [@keydown.enter -> submit()], [@click -> increment(key)], [@click -> navigate(#id)], [@click -> push(arrayKey, value)].
 7. Loops: @each item in listKey [key=id] or virtualized @virtual each item in listKey [height=40, overscan=5] (use {item}, {item.prop} and {item.index} in children).
 8. Conditionals: @if key / @if !key with @elif / @else chains (first-truthy wins, dotted keys ok).
 9. Components: @def Card(title, badge) + Card("Hi", badge="New") + @slot for children.
 10. Shorthand: tag.class1.class2#id supported directly (e.g. td.col-md-1, button.btn.primary#run).
-11. Modern UI: use Cerulean Ocean tokens (--bz-primary, --bz-blueberry), card-glass, switch, badge-blueberry, btn-glow.
-12. Web Components: export native custom elements via Breeze.defineElement('tag-name', template, opts).
+11. Security & HTML safety: Never bypass with raw innerHTML; use `Breeze.setSafeHTML(el, html)` / `Breeze.sanitizeHtml()` / `Breeze.sanitizeUrl()`. Unsafe `on*` attributes and `srcdoc` are stripped automatically.
+12. Framework Interop: Export components cleanly as W3C elements via `Breeze.defineElement()` or bridge React 18/19 (`createRoot`), Vue 3, and custom elements via `Breeze.adapt.*`.
 ```
 
 ---

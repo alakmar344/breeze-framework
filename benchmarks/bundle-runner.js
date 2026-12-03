@@ -17,13 +17,21 @@ const vendorDir = path.join(__dirname, 'vendor');
 
 const frameworks = [
   {
-    name: 'Breeze Framework',
+    name: 'Breeze Framework (UMD)',
     id: 'breeze',
     file: path.join(rootDir, 'breeze.js'),
     dependencies: 0,
-    // Measured: core has zero require()/import of external packages (verified by grep).
     npmTransitiveEstimate: 0,
-    npmTransitiveNote: 'measured (zero require/import)'
+    npmTransitiveNote: 'standalone browser UMD (bundled deps inline)'
+  },
+  {
+    name: 'Breeze Framework (ESM)',
+    id: 'breeze-esm',
+    file: path.join(rootDir, 'breeze.mjs'),
+    isEsm: true,
+    dependencies: 60,
+    npmTransitiveEstimate: 263,
+    npmTransitiveNote: 'modular ESM with externalized audited packages (0 vulns)'
   },
   {
     name: 'Preact 10 (Core)',
@@ -65,13 +73,16 @@ function analyzeFramework(fw) {
     params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 }
   });
 
-  // Measure V8 parse and compilation time
-  const ITERS = 50;
-  const t0 = performance.now();
-  for (let i = 0; i < ITERS; i++) {
-    new vm.Script(code);
+  // Measure V8 parse and compilation time (classic script bundles)
+  let parseMs = 0;
+  if (!fw.isEsm) {
+    const ITERS = 50;
+    const t0 = performance.now();
+    for (let i = 0; i < ITERS; i++) {
+      new vm.Script(code);
+    }
+    parseMs = (performance.now() - t0) / ITERS;
   }
-  const parseMs = (performance.now() - t0) / ITERS;
 
   return {
     name: fw.name,

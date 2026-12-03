@@ -1,22 +1,23 @@
-# Breeze HTTP / Data Layer
+# Breeze HTTP / Data Layer (v2.5.0)
 
-`breeze-http.js` is Breeze's production-grade data layer. It is a **separate,
-dependency-free, tree-shakeable module** built entirely on web standards
-(`fetch`, `Headers`, `URL`, `URLSearchParams`, `AbortController`). It runs
-unchanged in browsers, Node 18+, Deno, Bun and edge runtimes (Cloudflare
-Workers, Vercel Edge) — anywhere a global `fetch` exists.
+`breeze-http` (`breeze-http.js` standalone UMD, `breeze-http.mjs` ESM, `breeze-http.cjs` CommonJS) is Breeze's production-grade data layer built on `ufo`, `lru-cache`, `destr`, `statuses`, `content-type`, `p-retry`, `p-timeout`, and web standards (`fetch`, `Headers`, `URL`, `AbortController`). It runs in browsers, Node 18+, Deno, Bun, and edge runtimes.
 
-The core framework stays tiny: `breeze.js` does **not** depend on it. When the
-module is loaded it installs itself onto the `Breeze` object and wires the
-reactive `resource()` primitive to `Breeze.signal`.
+Key security guarantees in v2.5.0:
+- Blocks dangerous `javascript:`, `vbscript:`, and HTML/SVG `data:` request URLs with `HttpError({ code: 'SECURITY' })`.
+- Defends JSON payloads against `__proto__` prototype pollution using `destr.safeDestr()`.
+- Strips CRLF/NUL characters on custom headers and auth tokens.
 
 ```js
-// Node / bundler
-const { Breeze } = require('breeze-framework');   // auto-installs the layer
-Breeze.http;          // default shared client
-Breeze.createClient;  // client factory
-Breeze.resource;      // reactive async state
-Breeze.HttpError;     // typed error
+// Modular ESM import
+import { Breeze } from 'breeze-framework';
+import { createClient, http, HttpError } from 'breeze-framework/http';
+
+// Or CommonJS (auto-wires onto Breeze)
+const { Breeze: B } = require('breeze-framework');
+B.http;          // default shared client
+B.createClient;  // client factory
+B.resource;      // reactive async state
+B.HttpError;     // typed error ('HTTP' | 'TIMEOUT' | 'ABORTED' | 'NETWORK' | 'PARSE' | 'SECURITY')
 ```
 
 ```html

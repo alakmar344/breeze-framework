@@ -34,7 +34,8 @@ state, and markup are interleaved directly.
 | Directive | Purpose | Canonical? |
 | :--- | :--- | :--- |
 | `@app "Title"` | Declares the app / page title | yes |
-| `@theme { ... }` | CSS custom-property tokens | yes |
+| `@theme { ... }` | CSS custom-property tokens (supports multiline and single-line `;`-separated forms) | yes |
+| `@portal target` | Mounts child tree into another DOM container (e.g., `body`, `#modals`) | yes |
 | `@state key = value` | Declares a piece of reactive state with an initial value | yes |
 | `@def Name(params)` / `@component Name(params)` | Defines a reusable component | both accepted, no functional difference — prefer `@def` (shorter, used in most examples) |
 | `@slot` | Marks a component's content-insertion point | yes |
@@ -97,19 +98,8 @@ button "Submit" [primary, pad-lg, type=submit, @click -> submitForm()]
 
 1. **Bare word** (`primary`, `pad-lg`, `hover-lift`) → a style modifier,
    resolved against Breeze's design-token classes (see `breeze.css`).
-2. **`key=value`** (`type=submit`, `placeholder="Your name"`) → a literal
-   HTML attribute passed straight through, **except** inside `@each`/
-   `@virtual each`, where `key=`/`height=`/`overscan=` instead configure the
-   loop/virtualization itself (see the directive table above). The syntax is
-   identical; the meaning depends entirely on which directive the bracket
-   list is attached to. There is no marker distinguishing "this is a real
-   HTML attribute" from "this is loop config" other than context.
-3. **`@event -> action(...)`** → an event binding (see
-   [Actions](#actions-the-closed-verb-vocabulary) below). The `->` arrow
-   here means "dispatch this action" — note that the *same* arrow token
-   means "navigate to this target" in `link "Features" -> #features`. Two
-   different meanings for one operator, disambiguated only by which
-   construct it appears in.
+2. **`key=value` / `[class:cls=key]` / `[:attr=key]`** → a literal HTML attribute (`type=submit`), dynamic conditional class toggle (`[class:active=isSelected]`), or dynamic reactive attribute/boolean property (`[:disabled=isBusy]`). Unsafe `on*` inline handlers and `srcdoc` are automatically stripped across parser, SSR, and DOM.
+3. **`@event -> action(...)`** → an event binding supporting chained modifiers `.prevent`, `.stop`, `.once`, `.self`, `.enter`, and `.escape` (e.g., `[@click.prevent -> save()]`, `[@keydown.enter -> submit()]`). See [Actions](#actions-the-closed-verb-vocabulary) below.
 
 When writing or generating a modifier list, mentally sort tokens into these
 three buckets first; the parser doesn't require any particular order, but

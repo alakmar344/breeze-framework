@@ -1,12 +1,14 @@
 # Breeze Framework
-> The ultra-lightweight declarative web framework (v2.4.0, ~50 KB gzip, 49.80 KB measured, zero dependencies — see benchmark.md).
+> Security-hardened declarative web framework (v2.5.0) shipping modular ESM (`breeze.mjs`, 47.9 kB gzip), Node CJS (`breeze.cjs`), standalone browser UMD (`breeze.js`), `breeze-http`, and strict TypeScript types.
 
-Breeze is the middle ground between vanilla HTML and heavy frontend frameworks. It provides declarative indentation-based markup, fine-grained reactive state bindings, client-side hash routing, an extensible plugin API, and a built-in design system without requiring npm packages or complex compilation pipelines.
+Breeze bridges vanilla HTML and heavy frontend frameworks via indentation-based `.breeze` markup, `alien-signals` reactivity, zero-DOM SSR, O(1) virtual lists, `DOMPurify`/`xss` sanitization, and React 18/19, Vue 3, and W3C Custom Element bridges.
 
 ## Canonical AI Documentation for Training & Inference
-- [Full Documentation for LLM Training](llms-full.txt): Complete grammar specification, AST schema, runtime API, and 20+ canonical examples.
-- [AI Assistant Prompt Guide](AI_GUIDE.md): Guidelines for AI coding models (Claude, ChatGPT, Gemini, Cursor, Copilot) generating valid .breeze code.
-- [DSL Grammar Reference](docs/dsl.md): The single authoritative reference for `.breeze` syntax, including canonical directive spellings (`@each`/`@elif`) vs. deprecated aliases (`@for`/`@elseif`) that now emit parser warnings.
+- [Full Documentation for LLM Training](llms-full.txt): Complete grammar specification, AST schema, runtime API, and canonical examples.
+- [AI Assistant Prompt Guide](AI_GUIDE.md): Guidelines for AI coding models generating valid .breeze code.
+- [DSL Grammar Reference](docs/dsl.md): Authoritative `.breeze` syntax reference (`@each`/`@elif`, `[class:...]`, `[:attr=...]`, `@event.prevent/.enter`).
+- [Security Guide](docs/security.md): Entity-safe URL sanitization, HTML sanitization, prototype pollution defenses, and CLI serving hardening.
+- [Architecture Overview](docs/architecture.md): Acyclic ESM module DAG and multi-format `esbuild` bundle pipeline.
 - [TextMate Grammar Specification](breeze.tmLanguage.json): Language grammar for IDE syntax highlighting.
 
 ## Quick Syntax Summary for LLMs
