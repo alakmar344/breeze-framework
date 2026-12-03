@@ -1075,10 +1075,10 @@ describe('Breeze Framework Core', () => {
     }
   });
 
-  it('v2.4: version is 2.4.0 across package + runtime', () => {
+  it('v2.5: version is 2.5.0 across package + runtime', () => {
     const pkg = require('../package.json');
-    assert.equal(pkg.version, '2.4.0');
-    assert.equal(Breeze.version, '2.4.0');
+    assert.equal(pkg.version, '2.5.0');
+    assert.equal(Breeze.version, '2.5.0');
   });
 
   it('v2: announce/focus are no-ops in Node (no document crash)', () => {

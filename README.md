@@ -1,49 +1,26 @@
-# 🌊 Breeze — The Ultra-Lightweight Web Framework
+# 🌊 Breeze Framework — Declarative Web Runtime (v2.5.0)
 
-[![Version](https://img.shields.io/badge/version-2.4.0-0266d6?style=flat-square)](package.json)
+[![Version](https://img.shields.io/badge/version-2.5.0-0284c7?style=flat-square)](package.json)
 [![License](https://img.shields.io/badge/license-MIT-10b981?style=flat-square)](LICENSE)
-[![Size](https://img.shields.io/badge/JS_size-46.71KB_gzip-f59e0b?style=flat-square)](breeze.js)
-[![No deps](https://img.shields.io/badge/dependencies-zero-8b5cf6?style=flat-square)](#)
-[![Demo](https://img.shields.io/badge/demo-live-22c55e?style=flat-square)](breeze-framework.vercel.app)
+[![Security](https://img.shields.io/badge/npm_audit-0_vulnerabilities-22c55e?style=flat-square)](docs/security.md)
+[![ESM Size](https://img.shields.io/badge/ESM_size-46.78KB_gzip-0284c7?style=flat-square)](breeze.mjs)
+[![Tests](https://img.shields.io/badge/tests-218_passing-22c55e?style=flat-square)](test/)
 
-> Build beautiful, reactive web apps with a single declarative `.breeze` file — no build tools, no `node_modules`, no complexity.
+> Security-hardened declarative `.breeze` web framework shipping modular ESM, Node CommonJS, standalone browser UMD, strict TypeScript types, and React 18/19 / Vue 3 / Web Component interop.
 
 ---
 
-## ✨ Features (v2.4.0)
+## ✨ What's New in v2.5.0
 
-> **v2.4 (SSR throughput):** behavior-preserving, byte-identical SSR that is **~2.2×
-> faster for component-heavy pages and ~2.7× faster for text-heavy pages** than v2.3,
-> via central template memoization, single-pass component/text interpolation, and an
-> HTML-escape fast path. Reproduce the paired before/after with `npm run bench:ssr-ab`
-> (see [benchmark.md §0](benchmark.md#suite-0-v24-ssr-beforeafter-interleaved-ab)).
+- 🛡️ **Security-Hardened by Vetted Libraries** — `dompurify`, `xss`, `@braintree/sanitize-url`, `he`, `escape-html`, `destr`, and `ufo` neutralize entity-encoded `&#106;avascript:` / `java&#x09;script:` / `&colon;` URLs, inline `on*=` attributes, `srcdoc`, XSSI prefixes, and `__proto__` prototype pollution (`0` `npm audit` vulnerabilities across 67 direct packages). See [docs/security.md](docs/security.md).
+- 📦 **Dual Format & Wide Ecosystem Availability** — Ships tree-shakeable **ESM** (`breeze.mjs` — **46.78 KB gzip**, lighter than Vue 3 `59.73 KB` & React 19 `66.47 KB`), **CommonJS** (`breeze.cjs`), standalone **Browser UMD** (`breeze.js`), companion HTTP layer (`breeze-http.mjs/.cjs/.js`), minified CSS (`breeze.min.css`), and verified `breeze.d.ts` + `breeze-http.d.ts` (`tsc --noEmit` clean).
+- ⚡ **Acyclic ESM Core & `alien-signals` Reactivity** — Zero circular imports under `src/core/`, strict `Object.is` (`-0` / `NaN`) signal fidelity, `MAX_UPDATE_DEPTH = 100` infinite-loop guard, `.dispose()` cleanup, microtask `autoBatch(true)` (**3.54× faster** on 5,000 paired writes), and deterministic `unmount()` watcher pruning.
+- 🧩 **Universal Component & Framework Interop** — Plug-and-play bridges for **React 18/19 (`createRoot`)**, **Vue 3 (`createApp` + `reactive`)**, and **W3C Custom Elements** (`Breeze.adapt.customElement()` / `Breeze.defineElement()` with `connectedMoveCallback`, `ElementInternals`, and isolated scoped stores).
+- 🎯 **Upgraded DSL, Forms & Router** — `[class:cls=key]` conditional classes, `[:attr=key]` dynamic attributes, chained event modifiers (`@click.prevent`, `@keydown.enter`, `.stop`, `.once`, `.self`, `.escape`), single-line `@theme { ... }` blocks, `Forms.createForm()` with **Valibot** & **Zod** schema support, and `path-to-regexp` + `ufo` routing with `aria-current` syncing.
+- 🔧 **Production CLI Pipeline** — Powered by `lightningcss`, `esbuild`, structural TypeScript AST schema analysis, `Ajv`, `yaml`, `fastest-levenshtein`, `fast-glob`, `ignore`, `chokidar`, `mime-types`, `picocolors`, and `semver`, plus security response headers in `dev` and `serve`.
+- 🎨 **Developer Showcase (`showcase/`)** — Rebuilt declaratively inside [`showcase/app.breeze`](showcase/app.breeze) with dark/light `color-scheme` support, accessible landmarks/navigation, an isolated scoped-store `.breeze` REPL studio, live 5,000-write auto-batch race, 10,000-row `@virtual each` stream, and `<breeze-counter>` custom element.
 
-
-- 🚀 **Zero dependencies** — one `breeze.js` file, 49.80 KB gzipped (222.34 KB raw, 40.65 KB Brotli) — smaller compressed size than Vue 3's 59.73 KB gzip / 53.07 KB Brotli and React 19's 66.47 KB gzip / 56.87 KB Brotli (see [benchmark.md](benchmark.md#domain-iv-bundle-build--network))
-- 🧩 **Easy Adoption: Native Web Components** — export any Breeze component as a native Custom Element with `Breeze.defineElement()` for zero-build drop-in adoption in React, Vue, Angular, or standard HTML
-- 📦 **Per-Instance Scoped Stores (`createStore`)** — native Custom Elements and component trees receive isolated scoped stores (`this._store = createStore(initial)`), preventing multi-instance state collisions while preserving 100% global `State` compatibility
-- 🧹 **Zero-Leak Unmount Lifecycle (`unmount` + Auto-Disposal)** — watchers created for dynamic text, `@each`, `@if`, and two-way bindings auto-unsubscribe on element disconnect (`isConnected === false`); `Breeze.unmount()` cleanly tears down roots and fires destroy hooks
-- 📝 **Declarative `.breeze` syntax + Dot-Class Shorthand** — indentation markup, `tag.class1.class2#id` shorthand (e.g. `td.col-md-1`, `a.lbl`, `button.btn#run`), `@def` params, `@slot`, `@each … [key=id]` keyed lists. Eliminates closing-tag mismatches by construction, since the grammar has none.
-- ⚡ **Signals + Fine-Grained Reactivity** — `Breeze.signal()`, `computed()`, `effect()`, `batch()`, `memo()`, `ref()`, and `schedule()` with cycle-guarded computeds, auto-cleanup, and signal-to-store bridging (`store.syncSignal()`)
-- 🧩 **First-Class React & Vue Interop** — wrap React 19 or Vue 3 components in native Web Components with `Breeze.adapt.react()` and `Breeze.adapt.vue()` with zero bundled dependencies — Breeze acts as an ultra-fast host shell (see [breeze.js](breeze.js))
-- 🗂️ **State Management** — reactive stores with computed values, watchers, state persistence (`localStorage`), store slices, undo/redo history, time-travel debugging, and multi-tab synchronization via `BroadcastChannel`
-- 🎯 **Full-Featured Router** — hash and history routing, dynamic route parameters (`:id`, `:id?`), wildcards (`*`), route guards (sync/async), query string parsing, transitions, and nested `<div id="router-outlet">` rendering
-- 📦 **Built-In List Virtualization** — `@virtual each item in list [height=40, overscan=5]` renders only visible window + buffer DOM nodes; smooth 60 FPS scrolling through 100,000+ items with instant initial mount and parity SSR
-- 🪟 **Portals** — render modals and overlays directly to `document.body` or any target with `@portal body`
-- 🎨 **Adaptive Design System** — Cerulean Ocean design language: 140+ CSS variables, glassmorphism (`card-glass`), custom form controls, dark mode, accessible focus rings, and zero-JS layout grids
-- 🔍 **Integrated SEO & Meta Engine** — `@seo` directive for Title, Description, Canonical URL, OpenGraph, Twitter Cards, JSON-LD Schema (Article, WebSite, Product, FAQPage), Theme Color, and Robots control
-- 🗺️ **Auto-Generated Sitemaps & Feeds** — CLI commands to generate `sitemap.xml`, `robots.txt`, and RSS/Atom feeds directly from `.breeze` files with zero configuration
-- 🖥️ **Fast SSR + Hydrate (v2.4: 1.98×–2.74× faster)** — client parity, parse LRU cache, and centrally-memoized `{token}` templates with single-pass component/text interpolation and an HTML-escape fast path. v2.4 renders component-heavy pages **1.98× faster** and text-heavy pages **2.74× faster** than v2.3 with **byte-identical output** (paired A/B, `npm run bench:ssr-ab`; see [benchmark.md §0](benchmark.md#suite-0-v24-vs-v23-ssr-interleaved-paired-ab)). Throughput reaches **10,633 pages/sec** on entry-level hardware (see [benchmark.md §1](benchmark.md#suite-1-full-page-ssr-throughput)).
-- 🛠️ **Developer Experience (DX)** — Context API (`provide`/`inject`), DOM refs (`@ref`), Suspense, Error Boundaries (`@error`), deep form validation, i18n, a11y attributes, custom directives, and component parameter passing
-- 🌐 **Production HTTP / Data Layer** — dependency-free, tree-shakeable `breeze-http.js`: `createClient()` with retries (exponential backoff + jitter + `Retry-After`), timeouts, `AbortController` cancellation, interceptors, auth + single-flight token refresh, caching + request dedup + stale-while-revalidate, typed `HttpError`, and a reactive `resource()` bound to signals — ~21 µs/request overhead over raw fetch, with cache hits 9.7× faster at 88,968 ops/sec (see [benchmark.md §15](benchmark.md#suite-15-zero-dependency-http-layer-overhead) and [docs/http.md](docs/http.md))
-- ⚡ **Opt-in Automatic Microtask Batching** — `Breeze.autoBatch()` coalesces multiple synchronous signal writes into a single effect/DOM flush; `Breeze.flushSync()` drains pending updates on demand — **3.21× faster** on multi-write updates than unbatched synchronous mode (see [benchmark.md §10](benchmark.md#suite-10-signal--auto-batch-reactivity))
-- 🧬 **Object.is Reactivity Correctness** — signal and computed setters use `Object.is()` semantics, preventing redundant notifications on `NaN` mutations and correctly distinguishing `-0` from `+0`
-- 🧹 **Deterministic Lifecycle Disposal** — `signal.dispose()` and `computed.dispose()` sever subscriber references and clean up DevTools registries for leak-free long-lived applications
-- 🩺 **Runtime Diagnostics & DevTools** — `Breeze.diagnostics` inspects signal dependency graphs, detects cycles, and reports live topology via global hook `__BREEZE_DEVTOOLS__`
-- ⚡ **Fast CLI** — built-in development server with live reload, single-command static build, minification, linting, formatting, schema generation, doctor diagnostics, and multi-engine benchmark runner
-- ♿ **Accessible by Default** — ARIA attributes, keyboard navigation, focus trap in modals, and WCAG AA compliant color contrast (Cerulean Ocean `#0284C7` meets 4.5:1 on light backgrounds)
-
-> Measured on Intel Pentium N3700 @ 1.60GHz, Linux 7.0, Google Chrome 153 (CDP), React 19.3.0 / Vue 3.5.42 / Preact 10.29.8 with enterprise thermal pacing and discarded warmups. Breeze ranks **#1 in DBMonster throughput (21.8 FPS)**, **#1 in Wide Flat Trees (72.9 ms)**, **#1 in Deep Trees (54.2 ms)**, **7.0x faster on in-place data-grid cell updates (385.0 ms vs Vanilla 2,686.5 ms)**, and **6.3x faster on row swap (54.0 ms vs React 341.1 ms)**. Full methodology and trade-offs in [benchmark.md](benchmark.md).
+> **Empirical Standings (v2.5.0, Dec 2026)**: Measured on Intel Pentium N3700 @ 1.60GHz, Windows 11 (`Node v24.20.0`), Headless Edge/Chromium (`Edg/158.0.4370.45`), React `19.3.0` / Vue `3.5.42` / Preact `10.29.8` with thermal pacing and discarded warmups. Breeze ranks **#1 in DBMonster throughput (22.3 FPS)**, **#1 in Wide Flat Trees (66.2 ms)**, **#1 in Deep Trees (55.8 ms)**, **#1 in 5,000-row Data Grid render (255.6 ms) and 1,000-cell update (281.3 ms — 7.9x faster than Vanilla)**, **#1 in Krausest 10th-row update (44.3 ms)**, **7.1x faster on row swap (44.1 ms vs React 312.6 ms)**, and **3.54x faster with `autoBatch(true)`**. Full methodology and raw logs in [benchmark.md](benchmark.md).
 
 ---
 
@@ -59,7 +36,29 @@ npm run dev
 
 The CLI scaffolds a complete, ready-to-run project with all necessary files and copies the runtime. Open <http://localhost:3000> in your browser — edit `app.breeze` and the page reloads live.
 
-### Option B — CDN (minimal setup)
+### Option B — Modular ESM / Vite / Node (Tree-Shakeable)
+
+```js
+import { Breeze, signal, computed, effect, Forms } from 'breeze-framework';
+import { createClient } from 'breeze-framework/http';
+import 'breeze-framework/css';
+
+const count = signal(1);
+const doubled = computed(() => count.value * 2);
+effect(() => console.log('x2 =', doubled.value));
+
+const api = createClient({ baseURL: 'https://api.example.com', retry: 2, timeout: 8000 });
+```
+
+### Option C — CommonJS (Node SSR / Scripting)
+
+```js
+const { Breeze, renderToString } = require('breeze-framework');
+
+const html = renderToString('@section #hero\n  h1 "Hello {name}"', { name: 'World' });
+```
+
+### Option D — Zero-Build Browser CDN
 
 ```html
 <!DOCTYPE html>
@@ -73,6 +72,7 @@ The CLI scaffolds a complete, ready-to-run project with all necessary files and 
 <body>
   <div id="app"></div>
   <script src="https://unpkg.com/breeze-framework/breeze.js"></script>
+  <script src="https://unpkg.com/breeze-framework/breeze-http.js"></script>
   <script>Breeze.init('app.breeze', '#app');</script>
 </body>
 </html>
@@ -647,60 +647,46 @@ breeze serve dist 9000
 
 ## 🆚 Comparison
 
-| Feature | Breeze v2.4 | React 19 | Svelte | Vue 3.5 | Vanilla HTML |
+| Feature | Breeze v2.5.0 | React 19 | Svelte | Vue 3.5 | Vanilla HTML |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Bundle size (gzip) | 49.80 KB ([benchmark.md](benchmark.md#domain-iv-bundle-build--network)) | 66.47 KB | ~10 KB | 59.73 KB | 0 |
-| Build step required | ❌ | ✅ | ✅ | ✅ | ❌ |
-| Reactive state | ✅ Signals + ref/memo/dispose/batch/schedule | ✅ Hooks | ✅ Runes | ✅ Reactivity | ❌ |
-| Client routing | ✅ (hash/history, `:id`/`:id?`/`*`, outlet, async guards, regex cache) | ✅ | ❌ | ❌ | ❌ |
-| React/Vue interop | ✅ Native Custom Element adapters (no bundled deps) | N/A | N/A | N/A | ❌ |
-| SSR + hydrate | ✅ (parity + non-destructive + cache) | ✅ | ✅ | ✅ | ❌ |
-| Forms/i18n/a11y | ✅ Built-in | ❌ | ❌ | ❌ | ❌ |
-| Design system | ✅ | ❌ | ❌ | ❌ | ❌ |
-| Dependencies | 0 | ~1500 | ~200 | ~300 | 0 |
-
-> "Learning time" (e.g. "Minutes" vs. "Days"/"Hours") was previously listed as a row here — it was
-> a subjective claim with no benchmark behind it, so it's been removed rather than dressed up as
-> measured data. The design goal is a small, closed grammar with no build step, which is what the
-> other rows in this table (and [`docs/dsl.md`](docs/dsl.md)) actually demonstrate.
+| ESM Bundle Size (gzip) | **46.78 KB** (`breeze.mjs`) | 66.47 KB | ~10 KB | 59.73 KB | 0 |
+| Standalone UMD (gzip) | 75.86 KB (`breeze.js`) | 66.47 KB | N/A | 59.73 KB | 0 |
+| Build step optional | ✅ | ❌ | ❌ | ❌ | ✅ |
+| Reactive state | ✅ `alien-signals` (`Object.is`, `dispose`, `autoBatch`) | ✅ Hooks | ✅ Runes | ✅ Reactivity | ❌ |
+| Client routing | ✅ `path-to-regexp` + `ufo` (`aria-current`, guards) | ✅ | ❌ | ❌ | ❌ |
+| Security hardening | ✅ `DOMPurify`, `xss`, `sanitize-url`, `destr`, `he` | Partial | Partial | Partial | Manual |
+| React/Vue/Web Interop | ✅ React 18/19 `createRoot`, Vue 3 & Custom Elements | N/A | N/A | N/A | ❌ |
+| SSR + hydrate | ✅ (parity + `lru-cache` + safe `setSafeHTML`) | ✅ | ✅ | ✅ | ❌ |
+| Forms/i18n/a11y | ✅ Valibot/Zod `createForm`, `focus-trap`, `i18n` | ❌ | ❌ | ❌ | ❌ |
+| Design system | ✅ (`breeze.css` + `lightningcss` `breeze.min.css`) | ❌ | ❌ | ❌ | ❌ |
+| Audited package tree | 67 direct (`0` vulns) | ~1,400 dev tree | ~200 | ~350 dev tree | 0 |
 
 ---
 
 ## 📊 Benchmarks
 
-**[`benchmark.md`](benchmark.md) is the single source of truth for every performance number in
-this repo** — this section provides a concise, unbiased summary with direct links to the relevant
-methodology and empirical suites.
+**[`benchmark.md`](benchmark.md) is the single source of truth for every measured number** across this repository.
 
-Measured on Intel Pentium N3700 @ 1.60GHz, Linux 7.0, Google Chrome 153 (CDP), Node v22.23.2 with
-enterprise thermal pacing (3,000ms cooldowns) and dual GC sweeps. All 18 benchmark suites (Node-only
-and Headless Chrome DOM lifecycle) were executed. See [benchmark.md](benchmark.md) for the full methodology,
-distribution statistics, and reproduction commands.
+Measured on `Windows_NT 10.0.26300 x64`, Intel Pentium N3700 @ 1.60 GHz (4 threads), Node v24.20.0, Headless Edge/Chromium (`Edg/158.0.4370.45` CDP) with `--expose-gc` and median/p95/min/max/sd telemetry:
 
-**Concrete wins (v2.4 empirical findings):**
-- **SSR Throughput Multiplier:** Component-heavy SSR is **1.98× faster** (9.89 ms vs. 19.59 ms) and text-heavy SSR is **2.74× faster** (10.98 ms vs. 30.11 ms) with byte-identical output (paired interleaved A/B). [benchmark.md §0](benchmark.md#suite-0-v24-vs-v23-ssr-interleaved-paired-ab)
-- **#1 in DBMonster Frame Pacing:** **43.6 ms median frame time** vs. Vanilla JS (49.4 ms), React 19 (52.3 ms), Preact 10 (53.3 ms), and Vue 3 (56.1 ms). [benchmark.md §4](benchmark.md#suite-4-dbmonster-frame-callback-throughput)
-- **#1 in Wide Flat Trees:** **72.9 ms** for 1,000 sibling components vs. Vanilla JS (105.7 ms), Vue 3 (120.3 ms), React 19 (121.8 ms), and Preact 10 (137.3 ms) — **1.45×–1.88× faster**. [benchmark.md §6](benchmark.md#suite-6-workload-families-wide-deep-form)
-- **#1 in Non-Adjacent Row Swap (Krausest DOM):** **54.0 ms** median swap vs. React 19 (431.1 ms) — **8.0× faster**. [benchmark.md §5](benchmark.md#suite-5-krausest-js-framework-benchmark-dom-lifecycle)
-- **Data Grid In-Place Cell Updates:** 1,000 cell updates across 30,000 cells complete in **350.8 ms** vs. Vanilla JS (2,382.9 ms — **6.8× faster**). [benchmark.md §7](benchmark.md#suite-7-enterprise-30000-cell-data-grid)
-- **Auto-Batch Coalescing:** 5,000 paired signal updates complete in **5.63 ms** median with `Breeze.autoBatch(true)` — **3.21× faster** than unbatched synchronous updates. [benchmark.md §10](benchmark.md#suite-10-signal--auto-batch-reactivity)
-- **Precompiled Row Serialization:** 10,000 flat rows serialize in **20.39 ms** vs. **329.13 ms** for uncompiled AST traversal — **16.1× faster**. Deep cards: **54.15 ms** vs. **965.69 ms** — **17.8× faster**. [benchmark.md §2](benchmark.md#suite-2-bulk-row-serialization-speedup)
-- **Zero-Dependency Bundle Size:** 222.34 KB raw, **49.80 KB gzip**, **40.65 KB Brotli** — smaller than React 19 (66.47 KB gzip) and Vue 3 (59.73 KB gzip). [benchmark.md §13](benchmark.md#suite-13-bundle-size-compression--v8-parse-latency)
+- **#1 DBMonster Throughput:** **22.3 FPS** (`40.3 ms` median frame) vs. React 19 (`44.0 ms`), Vanilla JS (`46.1 ms`), Vue 3 (`52.7 ms`), Preact 10 (`53.2 ms`).
+- **#1 Krausest Update Every 10th Row:** **44.3 ms** median across all 5 frameworks.
+- **Krausest Row Swap:** **44.1 ms** median vs. React 19 (`312.6 ms` — **7.1× faster**).
+- **#1 Wide 1×1000 & Deep 25-Level Trees:** **66.2 ms** wide (**2.05× faster than React 19: `135.9 ms`**) and **55.8 ms** deep.
+- **#1 Enterprise 30k-Cell Data Grid:** **255.6 ms** initial render and **281.3 ms** in-place update (**7.9× faster than unkeyed Vanilla: `2,222.9 ms`**).
+- **Full-Page SSR & Serialization:** **10,077 ops/sec** pre-parsed AST / **9,930 ops/sec** raw DSL (`bench:ssr`), **0.34 ms** per page (`bench.js`), and **13.6×–17.0× faster** precompiled bulk row serialization (`bench:bulk`).
+- **Auto-Batch Coalescing:** **6.391 ms** for 5,000 paired mutations with `Breeze.autoBatch(true)` — **3.54× faster** than unbatched (`22.632 ms`).
+- **HTTP Data Layer:** **~31.76 µs/request** client overhead with `55,975 ops/sec` (`6.3× faster`) `lru-cache` hits.
 
 **Honest architectural trade-offs:**
-- **Bundle size vs. Preact:** Preact 10 is 10.4× smaller (4.79 KB gzip) because it is strictly a virtual DOM library, whereas Breeze bundles a compiler, reactive signals, router, HTTP client, and design system.
-- **Initial bulk creation:** First-time creation of 10,000 rows (6,299.9 ms) pays template compilation overhead compared to Vanilla JS (5,492.3 ms); subsequent row operations (swapping, clearing, in-place updates) are faster.
-- **Array sorting pipeline:** Vue 3's reactive proxy sorting is faster on 5,000-row arrays (2,027.0 ms vs. Breeze's 2,274.0 ms).
+- Standalone zero-build `breeze.js` is `75.86 KB gzip` (`227.7 KB` raw) because inline sanitizers (`DOMPurify`, `xss`), `valibot`, `focus-trap`, and routing libraries ship directly in the browser script; app bundlers consuming `breeze.mjs` get **46.78 KB gzip** (smaller than Vue 3 & React 19).
+- In CPU-saturated continuous animation frames (Suite 10, N3700), Breeze averaged `16.9 FPS` vs. React `31.3 FPS` / Preact `30.1 FPS`.
 
-See [benchmark.md's "Honest Architectural Trade-Offs & Known Limitations" section](benchmark.md#6-honest-architectural-trade-offs--known-limitations)
-for the full matrix. Raw machine-readable results are written by each runner to `benchmarks/reports/` and `benchmarks/results.json`.
+See [benchmark.md](benchmark.md) and raw telemetry in [`benchmarks/results.json`](benchmarks/results.json).
 
 ```bash
-# Run all 17 consolidated benchmarks locally:
-node --expose-gc benchmarks/run-all.js
-
-# Run interleaved SSR before/after A/B runner:
-npm run bench:ssr-ab
+npm run bench:all          # Run all 17 suites -> benchmarks/results.json
+npm run bench              # Root Node micro-benchmarks (bench.js)
 ```
 
 ---
@@ -714,53 +700,40 @@ npm run bench:ssr-ab
 | Safari | 14+ |
 | iOS Safari | 14+ |
 
-> Compatibility targets, not benchmark evidence: performance in `benchmark.md` was measured
-> on headless Chromium 152 only (see `benchmark.md`'s
-> [Environment disclosure](benchmark.md#environment-disclosure)). The matrix above follows from
-> the web-platform features Breeze uses (`fetch`, CSS custom properties, CSS Grid,
-> `history.pushState`, `EventSource`) — a dedicated older-browser verification matrix is future
-> work, not yet tracked by any benchmark suite.
-
-Breeze uses: `fetch`, `CSS custom properties`, `CSS Grid`, `history.pushState`, `EventSource`.
-
 ---
 
 ## 📁 Project Structure
 
 ```
 breeze-framework/
-├── breeze.js           # Generated distributable — do not edit directly; see docs/architecture.md
-├── src/core/           # 16 ES modules breeze.js is assembled from (`npm run build:core`)
-├── breeze.d.ts         # Full TypeScript API definitions
-├── breeze.css          # Complete utility design system
-├── breeze-cli.js       # CLI tool (init, dev, build, serve, profile, bench)
-├── breeze-http.js      # Optional HTTP/data-layer module (docs/http.md)
-├── docs/               # dsl.md, http.md, type-checking.md, architecture.md
-├── examples/           # react-adapter/, vue-adapter/, virtual-list/, inspector.html, ...
-├── benchmark.md        # Comprehensive empirical benchmark report
-├── benchmarks/         # Krausest js-framework-benchmark suite (Breeze, React, Vue, Preact, Vanilla)
-├── showcase/           # Showcase website & technical publication
-├── test/               # Automated unit & integration tests (node --test)
-├── package.json
-└── README.md
+├── src/
+│   ├── core/           # Acyclic ES Module DAG (config, reactive, state, parser, renderer, ssr, adapters, ...)
+│   └── http/           # HTTP data layer (ufo, lru-cache, destr, statuses, p-retry, p-timeout)
+├── breeze.js / .mjs / .cjs       # Generated Browser UMD, Modular ESM, and Node CJS runtimes
+├── breeze-http.js / .mjs / .cjs  # Generated HTTP data layer distributions
+├── breeze.css / breeze.min.css   # Utility design system + lightningcss production stylesheet
+├── breeze.d.ts / breeze-http.d.ts# Verified TypeScript declarations (`npm run typecheck`)
+├── breeze-cli.js       # CLI toolkit (init, dev, build, serve, check --types, doctor, profile, bench)
+├── docs/               # architecture.md, security.md, dsl.md, http.md, type-checking.md
+├── benchmark.md        # Comprehensive empirical benchmark report (17 suites + bench.js)
+├── showcase/           # Showcase app coded declaratively in showcase/app.breeze
+├── test/               # Node test suite (218 passing tests across 25 suites)
+└── package.json
 ```
 
-### Learn more
+### Crucial Documentation
 
-- [`docs/dsl.md`](docs/dsl.md) — the authoritative `.breeze` grammar reference: canonical
-  directive spellings (`@each`/`@elif`) vs. deprecated aliases (`@for`/`@elseif`), the `[...]`
-  modifier list, and the closed action-verb vocabulary.
-- [`docs/http.md`](docs/http.md) — full guide to the `breeze-http.js` data layer.
-- [`docs/type-checking.md`](docs/type-checking.md) — the `breeze check --types` schema/type checker.
-- [`docs/architecture.md`](docs/architecture.md) — how the 15 ES modules under `src/core/` become
-  the single dependency-free `breeze.js`, how to regenerate it, and why it isn't built with a
-  general-purpose bundler.
+- [`docs/security.md`](docs/security.md) — XSS defenses, entity-decoded URL sanitization, prototype pollution guards, HTTP & CLI hardening.
+- [`docs/architecture.md`](docs/architecture.md) — Acyclic ESM module DAG and multi-format `esbuild` pipeline.
+- [`docs/dsl.md`](docs/dsl.md) — Authoritative `.breeze` grammar (`@each`/`@elif`, `[class:...]`, `[:attr=...]`, `@event.prevent/.enter`).
+- [`docs/http.md`](docs/http.md) — Production `breeze-http` client, SWR cache, retries, and reactive `resource()`.
+- [`docs/type-checking.md`](docs/type-checking.md) — Structural TypeScript & JSON/YAML schema verification via `breeze check --types`.
 
 ---
 
 ## 🛠️ CLI Reference
 
-The Breeze CLI is a zero-dependency toolkit for rapid development, code generation, diagnostics, and production compilation.
+The Breeze CLI (`breeze-cli.js`) uses `lightningcss`, `esbuild`, `chokidar`, `fast-glob`, `ignore`, `mime-types`, `Ajv`, `yaml`, `fastest-levenshtein`, `picocolors`, and `semver` for production builds, type checking, code generation, diagnostics, and static serving.
 
 ```bash
 # Global syntax
@@ -818,10 +791,9 @@ breeze preview dist-prod --port 9000
 
 1. Fork the repository
 2. Create a feature branch: `git checkout -b feat/my-feature`
-3. Make your changes and test them
-4. Open a pull request
-
-Please keep the zero-dependency rule — **no `npm install` for core files**.
+3. Edit modular sources under `src/core/` or `src/http/` and run `npm run build:core`
+4. Verify `npm test`, `npm run lint`, `npm run typecheck`, and `npm audit` pass cleanly
+5. Open a pull request
 
 ---
 

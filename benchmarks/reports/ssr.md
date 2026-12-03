@@ -9,13 +9,13 @@ Breeze's zero-dependency server-side renderer (`Breeze.renderToString()`) measur
 
 ## Environment
 
-- **Date**: 2026-09-16T15:15:31.733Z
-- **OS**: Linux 7.0.0-31-generic (x64)
+- **Date**: 2026-12-03T16:38:38.293Z
+- **OS**: Windows_NT 10.0.26300 (x64)
 - **CPU**: Intel(R) Pentium(R) CPU  N3700  @ 1.60GHz — 4 logical cores
-- **RAM**: 3.7 GiB
-- **Power**: Battery (55%, Charging)
-- **Node.js**: v22.23.2 (V8 12.4.254.21-node.56)
-- **Git commit**: 98dbd1c (dirty working tree)
+- **RAM**: 3.9 GiB
+- **Power**: Battery (48% remaining)
+- **Node.js**: v24.20.0 (V8 13.6.233.17-node.53)
+- **Git commit**: 851ca4c (dirty working tree)
 - **Environment**: Virtualization status could not be determined on this OS.
 
 ---
@@ -32,10 +32,10 @@ node benchmarks/ssr-runner.js
 
 | SSR Engine | Median Throughput (pages/sec) | p95 | Range (min–max) | sd | Output Size |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **Breeze SSR (pre-parsed AST)** | **10,521 ops/s** | 11,417 | 3,390–11,417 | 2818.46 | 2417 B |
-| **Breeze SSR (raw DSL string)** | **10,633 ops/s** | 10,804 | 8,101–10,804 | 960.87 | 2417 B |
-| **Virtual DOM Serializer (Preact-style, hand-rolled reference impl)** | **12,088 ops/s** | 15,296 | 6,927–15,296 | 2955.13 | 2289 B |
-| **Native JS Template Literals** | **75,640 ops/s** | 1,08,956 | 62,074–1,08,956 | 20065.96 | 2278 B |
+| **Breeze SSR (pre-parsed AST)** | **12,174 ops/s** | 13,694 | 8,747–13,694 | 1662.55 | 2453 B |
+| **Breeze SSR (raw DSL string)** | **12,708 ops/s** | 13,333 | 12,285–13,333 | 364.89 | 2453 B |
+| **Virtual DOM Serializer (Preact-style, hand-rolled reference impl)** | **17,091 ops/s** | 18,493 | 13,854–18,493 | 1444.31 | 2289 B |
+| **Native JS Template Literals** | **169,133 ops/s** | 171,807 | 122,275–171,807 | 17960.77 | 2278 B |
 
 ## Reading these numbers
 
@@ -45,4 +45,4 @@ node benchmarks/ssr-runner.js
 
 ---
 
-*Generated 2026-09-16T15:15:31.733Z at git commit `98dbd1c` (dirty working tree — re-run after committing for a citable result).*
+*Generated 2026-12-03T16:38:38.293Z at git commit `851ca4c` (dirty working tree — re-run after committing for a citable result).*

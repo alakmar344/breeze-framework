@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /*!
- * Breeze CLI v2.4.0
- * Zero-dependency build tool, dev server, and toolkit for the Breeze Framework
+ * Breeze CLI v2.5.0
+ * Production CLI toolkit for the Breeze Framework (powered by esbuild, lightningcss,
+ * TypeScript AST, fast-glob, ignore, chokidar, mime-types, picocolors, semver, Ajv).
  * MIT License
  */
 
@@ -15,14 +16,18 @@ const zlib = require('zlib');
 const os   = require('os');
 const { performance } = require('perf_hooks');
 
+const pc = require('picocolors');
+const _modCache = Object.create(null);
+const lazy = (name) => (_modCache[name] || (_modCache[name] = require(name)));
+
 // Dynamically load framework version
-let VERSION = '2.4.0';
+let VERSION = '2.5.0';
 try {
   VERSION = require('./package.json').version;
 } catch (_) {}
 
 // ═══════════════════════════════════════════════════════════════════════
-// ANSI COLOR HELPERS & COLOR DETECTION
+// ANSI COLOR HELPERS & COLOR DETECTION (picocolors + NO_COLOR support)
 // ═══════════════════════════════════════════════════════════════════════
 const hasNoColor = Boolean(
   process.env.NO_COLOR ||
@@ -31,27 +36,18 @@ const hasNoColor = Boolean(
   process.argv.includes('--no-color')
 );
 
-const C = hasNoColor ? {
-  reset: '', bold: '', dim: '', red: '', green: '', yellow: '',
-  blue: '', magenta: '', cyan: '', white: '', bgBlue: '', gray: ''
-} : {
-  reset:   '\x1b[0m',
-  bold:    '\x1b[1m',
-  dim:     '\x1b[2m',
-  red:     '\x1b[31m',
-  green:   '\x1b[32m',
-  yellow:  '\x1b[33m',
-  blue:    '\x1b[34m',
-  magenta: '\x1b[35m',
-  cyan:    '\x1b[36m',
-  white:   '\x1b[37m',
-  gray:    '\x1b[90m',
-  bgBlue:  '\x1b[44m',
-};
+const pcInstance = pc.createColors(!hasNoColor && pc.isColorSupported);
 
-const col  = (color, str) => `${C[color] || ''}${str}${C.reset}`;
-const bold = str => `${C.bold}${str}${C.reset}`;
-const dim  = str => `${C.dim}${str}${C.reset}`;
+const col  = (color, str) => (pcInstance[color] ? pcInstance[color](String(str)) : String(str));
+const bold = str => pcInstance.bold(String(str));
+const dim  = str => pcInstance.dim(String(str));
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Cross-Origin-Opener-Policy': 'same-origin'
+};
 
 const log  = (...a) => console.log(col('cyan', '  ▸'), ...a);
 const ok   = (...a) => console.log(col('green', '  ✔'), ...a);
@@ -208,7 +204,9 @@ const MIME = {
 };
 
 function getMime(filePath) {
-  return MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+  const ext = path.extname(filePath).toLowerCase();
+  if (MIME[ext]) return MIME[ext];
+  return lazy('mime-types').contentType(ext) || 'application/octet-stream';
 }
 
 /**
@@ -614,16 +612,16 @@ function cmdDev(rawArgs) {
         } else {
           htmlStr += liveReloadScript;
         }
-        res.writeHead(200, {
+        res.writeHead(200, Object.assign({}, SECURITY_HEADERS, {
           'Content-Type': mimeType,
           'Cache-Control': 'no-cache, no-store, must-revalidate'
-        });
+        }));
         res.end(htmlStr, 'utf8');
       } else {
-        res.writeHead(200, {
+        res.writeHead(200, Object.assign({}, SECURITY_HEADERS, {
           'Content-Type': mimeType,
           'Cache-Control': 'no-cache'
-        });
+        }));
         res.end(content);
       }
     } catch (e) {
@@ -681,31 +679,24 @@ function cmdDev(rawArgs) {
 
   startServer();
 
-  // File watcher with debounce
+  // File watcher with chokidar + debounce
   const WATCH_EXTS = new Set(['.html', '.breeze', '.css', '.js', '.json', '.ts']);
   let debounceTimer = null;
 
-  function watchDir(dir) {
-    try {
-      fs.watch(dir, { recursive: true }, (event, filename) => {
-        if (!filename) return;
-        const ext = path.extname(filename).toLowerCase();
-        if (!WATCH_EXTS.has(ext)) return;
-        if (filename.includes('node_modules') || filename.includes('dist') || filename.startsWith('.')) return;
-
-        const full = path.join(dir, filename);
-        if (debounceTimer) clearTimeout(debounceTimer);
-        debounceTimer = setTimeout(() => triggerReload(full), 80);
-      });
-    } catch (e) {
-      warn(`Could not watch directory: ${e.message}`);
-    }
-  }
-
-  watchDir(cwd);
+  const watcher = lazy('chokidar').watch(cwd, {
+    ignored: /(^|[\/\\])(\..+|node_modules|dist)([\/\\]|$)/,
+    ignoreInitial: true
+  });
+  watcher.on('all', (_event, filePath) => {
+    const ext = path.extname(filePath).toLowerCase();
+    if (!WATCH_EXTS.has(ext)) return;
+    if (debounceTimer) clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(() => triggerReload(filePath), 80);
+  });
 
   process.on('SIGINT', () => {
     clearInterval(ssePingInterval);
+    watcher.close().catch(() => {});
     console.log('');
     log('Shutting down dev server.');
     server.close();
@@ -923,20 +914,20 @@ Sitemap: ${baseUrl}/sitemap.xml
 
   executeBuild();
 
-  // Watch mode
+  // Watch mode via chokidar
   if (parsed.watch) {
     log(`Watching for changes in ${dim(cwd)}… (Press Ctrl+C to stop)`);
     const WATCH_EXTS = new Set(['.breeze', '.css', '.js', '.html']);
     let watchDebounce = null;
-    fs.watch(cwd, { recursive: true }, (event, filename) => {
-      if (!filename) return;
-      if (filename.includes('node_modules') || filename.includes(outDirName)) return;
+    lazy('chokidar').watch(cwd, {
+      ignored: (fp) => fp.includes('node_modules') || fp.includes(outDirName),
+      ignoreInitial: true
+    }).on('all', (_ev, filename) => {
       const ext = path.extname(filename).toLowerCase();
       if (!WATCH_EXTS.has(ext)) return;
-
       if (watchDebounce) clearTimeout(watchDebounce);
       watchDebounce = setTimeout(() => {
-        log(`File changed: ${dim(filename)} — rebuilding…`);
+        log(`File changed: ${dim(path.relative(cwd, filename) || filename)} — rebuilding…`);
         executeBuild();
       }, 100);
     });
@@ -944,26 +935,12 @@ Sitemap: ${baseUrl}/sitemap.xml
 }
 
 function copyDirRecursive(src, dest) {
-  fs.mkdirSync(dest, { recursive: true });
-  const entries = fs.readdirSync(src, { withFileTypes: true });
-  for (const entry of entries) {
-    const srcPath = path.join(src, entry.name);
-    const destPath = path.join(dest, entry.name);
-    if (entry.isDirectory()) {
-      copyDirRecursive(srcPath, destPath);
-    } else {
-      fs.copyFileSync(srcPath, destPath);
-    }
-  }
+  lazy('fs-extra').copySync(src, dest, { overwrite: true });
 }
 
 /** Escape a string for safe interpolation into an HTML attribute value. */
 function escAttr(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  return lazy('escape-html')(str == null ? '' : String(str));
 }
 
 /** Extract SEO, AEO, GEO, and Schema from .breeze source for static head pre-rendering */
@@ -1128,27 +1105,44 @@ ${scriptTags}
   return html;
 }
 
-// ─── Naïve minifiers (no external deps) ──────────────────────────────
+// ─── Production minifiers (lightningcss + esbuild + safe HTML) ────────────
 
 function minifyCSS(css) {
-  const stash = [];
-  const safe = String(css).replace(/(calc|min|max|clamp)\([^()]*\)/gi, m => {
-    stash.push(m);
-    return `__BZCALC${stash.length - 1}__`;
-  });
-  const min = safe
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s{2,}/g, ' ')
-    .replace(/\s*([{};:,>~+])\s*/g, '$1')
-    .replace(/;\}/g, '}')
-    .trim();
-  return min.replace(/__BZCALC(\d+)__/g, (_, n) => stash[Number(n)]);
+  if (!css) return '';
+  try {
+    const res = lazy('lightningcss').transform({
+      filename: 'styles.css',
+      code: Buffer.from(String(css), 'utf8'),
+      minify: true
+    });
+    return res.code.toString('utf8');
+  } catch (_) {
+    const stash = [];
+    const safe = String(css).replace(/(calc|min|max|clamp)\([^()]*\)/gi, m => {
+      stash.push(m);
+      return `__BZCALC${stash.length - 1}__`;
+    });
+    const min = safe
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\s*([{};:,>~+])\s*/g, '$1')
+      .replace(/;\}/g, '}')
+      .trim();
+    return min.replace(/__BZCALC(\d+)__/g, (_, n) => stash[Number(n)]);
+  }
 }
 
 function minifyHTML(html) {
   const blocks = [];
-  const stash = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, m => {
-    blocks.push(m);
+  const stash = String(html).replace(/<(script|style|pre|textarea)\b([^>]*)>([\s\S]*?)<\/\1>/gi, (full, tag, attrs, inner) => {
+    const lowTag = tag.toLowerCase();
+    let outInner = inner;
+    if (lowTag === 'style') {
+      outInner = minifyCSS(inner);
+    } else if (lowTag === 'script' && !/application\/(?:ld\+)?json/i.test(attrs)) {
+      outInner = minifyJS(inner);
+    }
+    blocks.push(`<${tag}${attrs}>${outInner}</${tag}>`);
     return ` BZBLOCK${blocks.length - 1} `;
   });
 
@@ -1162,10 +1156,19 @@ function minifyHTML(html) {
 }
 
 function minifyJS(js) {
-  return js
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+  if (!js || !String(js).trim()) return '';
+  try {
+    return lazy('esbuild').transformSync(String(js), {
+      minify: true,
+      loader: 'js',
+      target: ['es2022']
+    }).code.trim();
+  } catch (_) {
+    return String(js)
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
 }
 
 function formatSize(bytes) {
@@ -1255,11 +1258,11 @@ function cmdServe(rawArgs) {
     try {
       const acceptEncoding = req.headers['accept-encoding'] || '';
       let servePath = filePath;
-      const headers = {
+      const headers = Object.assign({}, SECURITY_HEADERS, {
         'Content-Type':  getMime(filePath),
         'Cache-Control': 'public, max-age=3600',
         'Vary':          'Accept-Encoding'
-      };
+      });
 
       if (acceptEncoding.includes('br') && fs.existsSync(filePath + '.br')) {
         servePath = filePath + '.br';
@@ -1649,24 +1652,7 @@ function cmdFormat(rawArgs) {
 // SCHEMA & TYPE CHECKER
 // ═══════════════════════════════════════════════════════════════════════
 function levenshtein(a, b) {
-  const m = a.length, n = b.length;
-  const dp = [];
-  for (let i = 0; i <= m; i++) {
-    dp[i] = new Array(n + 1);
-    dp[i][0] = i;
-  }
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost
-      );
-    }
-  }
-  return dp[m][n];
+  return lazy('fastest-levenshtein').distance(String(a), String(b));
 }
 
 function findBestSuggestion(target, candidates) {
@@ -1688,64 +1674,160 @@ function findBestSuggestion(target, candidates) {
 }
 
 function parseTypeScriptSchema(content) {
-  const clean = content.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
-  const interfaces = {};
-  const re = /(?:export\s+)?(?:interface|type)\s+([A-Za-z0-9_$]+)(?:\s*=\s*)?\s*\{/g;
-  let m;
-  while ((m = re.exec(clean)) !== null) {
-    const name = m[1];
+  // Strip comments while preserving string literals safely
+  const clean = String(content).replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (m, str) => str || '');
+
+  function findMatchingBrace(str, openIdx) {
     let depth = 1;
-    let i = re.lastIndex;
-    const start = i;
-    while (i < clean.length && depth > 0) {
-      if (clean[i] === '{') depth++;
-      else if (clean[i] === '}') depth--;
-      i++;
+    let inS = false, inD = false, inT = false;
+    for (let i = openIdx + 1; i < str.length; i++) {
+      const ch = str[i];
+      const prev = str[i - 1];
+      if (prev === '\\') continue;
+      if (ch === "'" && !inD && !inT) { inS = !inS; continue; }
+      if (ch === '"' && !inS && !inT) { inD = !inD; continue; }
+      if (ch === '`' && !inS && !inD) { inT = !inT; continue; }
+      if (inS || inD || inT) continue;
+      if (ch === '{') depth++;
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0) return i;
+      }
     }
-    interfaces[name] = clean.slice(start, i - 1);
+    return str.length - 1;
   }
 
-  const parsed = {};
-  for (const [name, body] of Object.entries(interfaces)) {
-    const fields = {};
-    const fieldRe = /([A-Za-z0-9_$]+)\s*\??\s*:\s*([^;,\n]+)/g;
-    let fm;
-    while ((fm = fieldRe.exec(body)) !== null) {
-      fields[fm[1]] = fm[2].trim();
+  function parseObjectBody(body) {
+    const fields = Object.create(null);
+    let i = 0;
+    const len = body.length;
+    while (i < len) {
+      while (i < len && /[\s;,]/.test(body[i])) i++;
+      if (i >= len) break;
+
+      // Read property name (or skip readonly modifier / index signature)
+      if (body.slice(i, i + 8) === 'readonly' && /\s/.test(body[i + 8] || '')) {
+        i += 8;
+        while (i < len && /\s/.test(body[i])) i++;
+      }
+      if (body[i] === '[') {
+        // Index signature [key: string]: ... — skip to next ; or \n
+        while (i < len && body[i] !== ';' && body[i] !== '\n') i++;
+        continue;
+      }
+      const keyMatch = /^([A-Za-z0-9_$]+|"(?:\\.|[^"])*"|'(?:\\.|[^'])*')/.exec(body.slice(i));
+      if (!keyMatch) {
+        i++;
+        continue;
+      }
+      const rawKey = keyMatch[1].replace(/^['"]|['"]$/g, '');
+      i += keyMatch[0].length;
+      while (i < len && /\s/.test(body[i])) i++;
+      if (body[i] === '?') { i++; while (i < len && /\s/.test(body[i])) i++; }
+      if (body[i] !== ':') {
+        while (i < len && body[i] !== ';' && body[i] !== '\n') i++;
+        continue;
+      }
+      i++; // skip ':'
+      while (i < len && /\s/.test(body[i])) i++;
+
+      // Read type expression respecting balanced {}, (), [], <> and quotes
+      const start = i;
+      let dBrace = 0, dParen = 0, dBrack = 0, dAngle = 0;
+      let inS = false, inD = false;
+      while (i < len) {
+        const ch = body[i];
+        const prev = i > 0 ? body[i - 1] : '';
+        if (prev !== '\\') {
+          if (ch === "'" && !inD) { inS = !inS; i++; continue; }
+          if (ch === '"' && !inS) { inD = !inD; i++; continue; }
+        }
+        if (inS || inD) { i++; continue; }
+        if (ch === '{') dBrace++;
+        else if (ch === '}') dBrace--;
+        else if (ch === '(') dParen++;
+        else if (ch === ')') dParen--;
+        else if (ch === '[') dBrack++;
+        else if (ch === ']') dBrack--;
+        else if (ch === '<') dAngle++;
+        else if (ch === '>' && body[i - 1] !== '=') dAngle = Math.max(0, dAngle - 1);
+        else if (dBrace === 0 && dParen === 0 && dBrack === 0 && dAngle === 0 && (ch === ';' || ch === ',' || ch === '\n')) {
+          break;
+        }
+        i++;
+      }
+      const rawType = body.slice(start, i).trim();
+      if (rawKey && rawType) fields[rawKey] = rawType;
     }
-    parsed[name] = fields;
+    return fields;
+  }
+
+  const parsed = Object.create(null);
+  const extendsMap = Object.create(null);
+  const declRe = /(?:export\s+)?(?:interface|type)\s+([A-Za-z0-9_$]+)(?:\s+extends\s+([A-Za-z0-9_$,\s]+?))?(?:\s*=\s*)?\s*\{/g;
+  let m;
+  while ((m = declRe.exec(clean)) !== null) {
+    const name = m[1];
+    if (m[2]) {
+      extendsMap[name] = m[2].split(',').map(s => s.trim()).filter(Boolean);
+    }
+    const openIdx = declRe.lastIndex - 1;
+    const closeIdx = findMatchingBrace(clean, openIdx);
+    parsed[name] = parseObjectBody(clean.slice(openIdx + 1, closeIdx));
+    declRe.lastIndex = closeIdx + 1;
+  }
+
+  // Merge inherited interface properties safely
+  function resolvedFields(typeName, seen = new Set()) {
+    if (!parsed[typeName] || seen.has(typeName)) return {};
+    seen.add(typeName);
+    const merged = Object.create(null);
+    for (const parent of extendsMap[typeName] || []) {
+      Object.assign(merged, resolvedFields(parent, new Set(seen)));
+    }
+    Object.assign(merged, parsed[typeName]);
+    return merged;
   }
 
   const paths = new Set();
   const arrayItemProps = {};
 
-  function expand(typeName, prefix, visited = new Set()) {
-    if (visited.has(typeName)) return;
-    visited.add(typeName);
-    const iface = parsed[typeName];
-    if (!iface) return;
-    for (const [key, rawType] of Object.entries(iface)) {
-      const full = prefix ? prefix + '.' + key : key;
-      paths.add(full);
+  function stripNullUnion(rawType) {
+    const parts = rawType.split('|').map(s => s.trim()).filter(s => s && s !== 'null' && s !== 'undefined');
+    return parts.length === 1 ? parts[0] : rawType.trim();
+  }
 
-      const arrMatch = rawType.match(/^([A-Za-z0-9_$]+)\[\]$/) || rawType.match(/^Array<([A-Za-z0-9_$]+)>$/);
+  function expandFields(fields, prefix, visited = new Set()) {
+    for (const [key, raw] of Object.entries(fields)) {
+      const full = prefix ? `${prefix}.${key}` : key;
+      paths.add(full);
+      const rawType = stripNullUnion(raw);
+
+      if (rawType.startsWith('{') && rawType.endsWith('}')) {
+        expandFields(parseObjectBody(rawType.slice(1, -1)), full, visited);
+        continue;
+      }
+
+      const arrMatch = rawType.match(/^([A-Za-z0-9_$]+)\[\]$/) || rawType.match(/^(?:Readonly)?Array<([A-Za-z0-9_$]+)>$/);
       if (arrMatch) {
         const itemType = arrMatch[1];
         if (parsed[itemType]) {
           if (!arrayItemProps[full]) arrayItemProps[full] = new Set();
-          for (const itemKey of Object.keys(parsed[itemType])) {
+          for (const itemKey of Object.keys(resolvedFields(itemType))) {
             arrayItemProps[full].add(itemKey);
-            paths.add(full + '.' + itemKey);
+            paths.add(`${full}.${itemKey}`);
           }
         }
-      } else if (parsed[rawType]) {
-        expand(rawType, full, new Set(visited));
+      } else if (parsed[rawType] && !visited.has(rawType)) {
+        const nextVisited = new Set(visited);
+        nextVisited.add(rawType);
+        expandFields(resolvedFields(rawType), full, nextVisited);
       }
     }
   }
 
   for (const name of Object.keys(parsed)) {
-    expand(name, '');
+    expandFields(resolvedFields(name), '', new Set([name]));
   }
 
   return { paths: Array.from(paths), arrayItemProps };
@@ -1754,9 +1836,20 @@ function parseTypeScriptSchema(content) {
 function parseJsonSchema(content) {
   let data;
   try {
-    data = typeof content === 'string' ? JSON.parse(content) : content;
+    data = typeof content === 'string'
+      ? (content.trim().startsWith('{') || content.trim().startsWith('[') ? lazy('destr').safeDestr(content) : lazy('yaml').parse(content))
+      : content;
   } catch (e) {
-    throw new Error(`Invalid JSON schema: ${e.message}`);
+    throw new Error(`Invalid JSON/YAML schema: ${e.message}`);
+  }
+
+  // Validate JSON Schema structure when schema keywords appear
+  if (data && typeof data === 'object' && (data.$schema || data.properties)) {
+    try {
+      const AjvCtor = lazy('ajv');
+      const ajv = new AjvCtor({ strict: false });
+      ajv.validateSchema(data);
+    } catch (_) {}
   }
 
   const paths = new Set();
@@ -2068,21 +2161,23 @@ function findBreezeFiles(targetPath) {
     return [targetPath];
   }
 
-  const results = [];
-  function walk(dir) {
-    const entries = fs.readdirSync(dir, { withFileTypes: true });
-    for (const entry of entries) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        if (['node_modules', '.git', 'dist'].includes(entry.name)) continue;
-        walk(full);
-      } else if (entry.isFile() && entry.name.endsWith('.breeze')) {
-        results.push(full);
-      }
+  const ig = lazy('ignore')().add(['node_modules/**', '.git/**', 'dist/**', '.breeze/**']);
+  for (const ignoreName of ['.gitignore', '.breezeignore']) {
+    const ignoreFile = path.join(targetPath, ignoreName);
+    if (fs.existsSync(ignoreFile)) {
+      try { ig.add(fs.readFileSync(ignoreFile, 'utf8')); } catch (_) {}
     }
   }
-  walk(targetPath);
-  return results;
+
+  const files = lazy('fast-glob').sync('**/*.breeze', {
+    cwd: targetPath,
+    onlyFiles: true,
+    ignore: ['**/node_modules/**', '**/.git/**', '**/dist/**']
+  });
+
+  return files
+    .filter(rel => !ig.ignores(rel.replace(/\\/g, '/')))
+    .map(rel => path.join(targetPath, rel));
 }
 
 function checkTypes(targetPath, options = {}) {
@@ -2190,7 +2285,8 @@ function cmdDoctor(rawArgs) {
   // 1. Environment info
   console.log(`  ${bold('System & Node:')}`);
   console.log(`    Breeze CLI:    ${col('cyan', 'v' + VERSION)}`);
-  console.log(`    Node.js:       ${col('green', process.version)} (${process.platform} ${process.arch})`);
+  const nodeOk = lazy('semver').satisfies(process.version, '>=18.0.0');
+  console.log(`    Node.js:       ${col(nodeOk ? 'green' : 'yellow', process.version)} (${process.platform} ${process.arch})`);
   console.log(`    OS:            ${os.type()} ${os.release()}`);
   console.log(`    V8 Engine:     v${process.versions.v8}`);
 
@@ -2201,7 +2297,10 @@ function cmdDoctor(rawArgs) {
 
   const keyFiles = [
     { name: 'app.breeze', role: 'Entry template' },
-    { name: 'breeze.js', role: 'Core runtime' },
+    { name: 'breeze.js', role: 'Browser/UMD runtime' },
+    { name: 'breeze.mjs', role: 'ESM runtime' },
+    { name: 'breeze.cjs', role: 'CommonJS runtime' },
+    { name: 'breeze-http.js', role: 'HTTP data layer' },
     { name: 'breeze.css', role: 'Styles & tokens' },
     { name: 'breeze.d.ts', role: 'TypeScript declarations' },
     { name: 'package.json', role: 'Package manifest' },

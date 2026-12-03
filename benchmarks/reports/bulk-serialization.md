@@ -9,13 +9,13 @@ Static row templates inside `@each`/`@virtual each` are detected at compile-time
 
 ## Environment
 
-- **Date**: 2026-09-16T15:14:15.583Z
-- **OS**: Linux 7.0.0-31-generic (x64)
+- **Date**: 2026-12-03T16:43:43.207Z
+- **OS**: Windows_NT 10.0.26300 (x64)
 - **CPU**: Intel(R) Pentium(R) CPU  N3700  @ 1.60GHz — 4 logical cores
-- **RAM**: 3.7 GiB
-- **Power**: Battery (54%, Charging)
-- **Node.js**: v22.23.2 (V8 12.4.254.21-node.56)
-- **Git commit**: 98dbd1c (dirty working tree)
+- **RAM**: 3.9 GiB
+- **Power**: Battery (47% remaining)
+- **Node.js**: v24.20.0 (V8 13.6.233.17-node.53)
+- **Git commit**: 851ca4c (dirty working tree)
 - **Environment**: Virtualization status could not be determined on this OS.
 
 ---
@@ -32,8 +32,8 @@ node benchmarks/bulk-serialization-runner.js
 
 | Row Template | Precompiled Chunk Serializer | Uncompiled AST Traversal | Speedup (median/median) |
 | :--- | :---: | :---: | :---: |
-| **3-column table row (10,000 rows)** | **20.39 ms** (p95 24.77, sd 1.67) | **329.13 ms** (p95 337.71, sd 7.22) | **16.1× faster** |
-| **Deeply nested component card (10,000 rows)** | **54.15 ms** (p95 62.13, sd 4.4) | **965.69 ms** (p95 990.22, sd 39.3) | **17.8× faster** |
+| **3-column table row (10,000 rows)** | **20.48 ms** (p95 23.28, sd 1.16) | **289.97 ms** (p95 304.09, sd 5.61) | **14.2× faster** |
+| **Deeply nested component card (10,000 rows)** | **48.69 ms** (p95 49.46, sd 0.41) | **796.52 ms** (p95 798.03, sd 4.01) | **16.4× faster** |
 
 ## Reading these numbers
 
@@ -42,4 +42,4 @@ node benchmarks/bulk-serialization-runner.js
 
 ---
 
-*Generated 2026-09-16T15:14:15.583Z at git commit `98dbd1c` (dirty working tree — re-run after committing for a citable result).*
+*Generated 2026-12-03T16:43:43.207Z at git commit `851ca4c` (dirty working tree — re-run after committing for a citable result).*
